@@ -143,6 +143,7 @@
             <Form>Form1</Form>
         </DCCReference>
         <DCCReference Include="Units\uBase64.pas"/>
+        <DCCReference Include="Units\uCompressao.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

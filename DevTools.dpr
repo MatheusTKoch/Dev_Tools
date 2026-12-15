@@ -3,7 +3,8 @@ program DevTools;
 uses
   Vcl.Forms,
   frmPrincipal in 'Forms\frmPrincipal.pas' {Form1},
-  uBase64 in 'Units\uBase64.pas';
+  uBase64 in 'Units\uBase64.pas',
+  uCompressao in 'Units\uCompressao.pas';
 
 {$R *.res}
 
