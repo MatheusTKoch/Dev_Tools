@@ -586,7 +586,10 @@ begin
       MilissegundosUnix(Self)));
   except
     on E: Exception do
+    begin
+      edtUnixTexto.Text := '';
       ErrorTreatment('conversão da data UTC', E);
+    end;
   end;
 end;
 

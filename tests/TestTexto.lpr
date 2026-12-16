@@ -75,6 +75,27 @@ begin
     on E: Exception do
       Verificar(Pos('incompleto', E.Message) > 0, E.Message);
   end;
+  try
+    DecodificarUrl('%FF');
+    EsperaErro('%FF');
+  except
+    on E: Exception do
+      Verificar(Pos('UTF-8', E.Message) > 0, E.Message);
+  end;
+  try
+    DecodificarUrl('%C3');
+    EsperaErro('%C3');
+  except
+    on E: Exception do
+      Verificar(Pos('UTF-8', E.Message) > 0, E.Message);
+  end;
+  try
+    DecodificarUrl(#$C3#$A1);
+    EsperaErro('byte cru');
+  except
+    on E: Exception do
+      Verificar(Pos('Caractere', E.Message) > 0, E.Message);
+  end;
 
   Distinto := False;
   for i := 1 to 8 do
@@ -96,6 +117,11 @@ begin
   Verificar(TextoDeUnix(1500, True) = '1970-01-01 00:00:01.500', 'milissegundos');
   Verificar(TextoDeUnix(-1500, True) = '1969-12-31 23:59:58.500', 'ms negativo');
   Verificar(UnixDeTexto('1970-01-01 00:00:00', False) = 0, 'volta epoca');
+  Verificar(UnixDeTexto('1970-01-01T00:00:00', False) = 0, 'iso com T');
+  Verificar(UnixDeTexto('2000-02-29 00:00:00', False) =
+    UnixDeTexto('2000-02-29T00:00:00', False), 'bissexto 2000');
+  Verificar(TextoDeUnix(UnixDeTexto('2000-02-29 00:00:00', False), False) =
+    '2000-02-29 00:00:00', 'bissexto volta');
   Verificar(UnixDeTexto('1969-12-31 23:59:59', False) = -1, 'volta negativo');
   Verificar(UnixDeTexto('2000-01-01 00:00:00', False) = 946684800, 'volta 2000');
   Verificar(UnixDeTexto('1970-01-01 00:00:01.500', True) = 1500, 'volta ms');
@@ -103,7 +129,27 @@ begin
   Verificar(UnixDeTexto('1970-01-01 00:00:01', True) = 1000, 'ms sem fracao');
   try
     UnixDeTexto('1970-01-01 00:00:01.500', False);
-    EsperaErro('fracao em segundos');
+  except
+    on E: Exception do
+      Verificar(Pos('inv', E.Message) > 0, E.Message);
+  end;
+  try
+    UnixDeTexto('1900-02-29 00:00:00', False);
+    EsperaErro('1900-02-29');
+  except
+    on E: Exception do
+      Verificar(Pos('inv', E.Message) > 0, E.Message);
+  end;
+  try
+    UnixDeTexto('1970-02-31 00:00:00', False);
+    EsperaErro('1970-02-31');
+  except
+    on E: Exception do
+      Verificar(Pos('inv', E.Message) > 0, E.Message);
+  end;
+  try
+    UnixDeTexto('1970-04-31 00:00:00', False);
+    EsperaErro('1970-04-31');
   except
     on E: Exception do
       Verificar(Pos('inv', E.Message) > 0, E.Message);

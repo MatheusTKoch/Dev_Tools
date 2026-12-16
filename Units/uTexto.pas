@@ -77,6 +77,44 @@ begin
   end;
 end;
 
+function Utf8Valido(const Dados: TBytes): Boolean;
+var
+  i, Falta, B, C: Integer;
+begin
+  Result := True;
+  i := 0;
+  while i <= High(Dados) do
+  begin
+    B := Dados[i];
+    if B <= $7F then
+      Falta := 0
+    else if (B >= $C2) and (B <= $DF) then
+      Falta := 1
+    else if (B and $F0) = $E0 then
+      Falta := 2
+    else if (B >= $F0) and (B <= $F4) then
+      Falta := 3
+    else
+      Exit(False);
+    if i + Falta > High(Dados) then
+      Exit(False);
+    for C := 1 to Falta do
+    begin
+      if (Dados[i + C] and $C0) <> $80 then
+        Exit(False);
+    end;
+    if (B = $E0) and (Dados[i + 1] < $A0) then
+      Exit(False);
+    if (B = $ED) and (Dados[i + 1] >= $A0) then
+      Exit(False);
+    if (B = $F0) and (Dados[i + 1] < $90) then
+      Exit(False);
+    if (B = $F4) and (Dados[i + 1] > $8F) then
+      Exit(False);
+    Inc(i, Falta + 1);
+  end;
+end;
+
 function ValorHex(C: Char): Integer;
 begin
   if (C >= '0') and (C <= '9') then
@@ -119,12 +157,16 @@ begin
     end
     else
     begin
-      Dados[n] := Ord(Texto[i]);
+      if Ord(Texto[i]) > 127 then
+        raise Exception.Create('Caractere inválido na URL.');
+      Dados[n] := Byte(Ord(Texto[i]));
       Inc(n);
       Inc(i);
     end;
   end;
   SetLength(Dados, n);
+  if not Utf8Valido(Dados) then
+    raise Exception.Create('UTF-8 inválido.');
   Result := TextoUtf8(Dados);
 end;
 
@@ -279,9 +321,10 @@ begin
   else if Length(S) <> 19 then
     raise Exception.Create('Data UTC inválida.');
 
-  if (S[5] <> '-') or (S[8] <> '-') or (S[11] <> ' ') or (S[14] <> ':') or
-    (S[17] <> ':') then
+  if (S[5] <> '-') or (S[8] <> '-') or ((S[11] <> ' ') and (S[11] <> 'T')) or
+    (S[14] <> ':') or (S[17] <> ':') then
     raise Exception.Create('Data UTC inválida.');
+  S[11] := ' ';
   if Milissegundos and (S[20] <> '.') then
     raise Exception.Create('Data UTC inválida.');
 
@@ -304,6 +347,8 @@ begin
     Result := Seg * 1000 + Frac
   else
     Result := Seg;
+  if TextoDeUnix(Result, Milissegundos) <> S then
+    raise Exception.Create('Data UTC inválida.');
 end;
 
 function JsonReformatar(const Texto: string; Indentar: Boolean): string;
