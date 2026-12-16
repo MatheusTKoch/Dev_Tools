@@ -129,7 +129,15 @@ fpc -Mdelphi -FuUnits tests/TestTexto.lpr
 
 ## Etapa 7 — Extrair ZIP
 
-Na página de compressão, extrair um ZIP com `TZipFile.ExtractAll`. A compactação continua só de pasta.
+**Status:** implementada nesta branch, aguardando revisão.
+
+Na página de compressão, escolher um ZIP e uma pasta de destino. A extração usa `System.Zip` no Delphi. Entrada com `..`, caminho absoluto ou letra de unidade é recusada antes de gravar qualquer arquivo. A caixa "Substituir arquivos existentes" vem desmarcada: se um arquivo já existe, a extração para e não grava nada. O rótulo mostra quantos arquivos saíram.
+
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -FuUnits tests/TestExtrair.lpr
+```
 
 ## Etapa 8 — HMAC-SHA256
 
