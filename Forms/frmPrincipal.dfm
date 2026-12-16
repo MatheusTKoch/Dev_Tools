@@ -251,6 +251,7 @@ object Form1: TForm1
         Width = 110
         Height = 25
         Caption = 'Converter'
+        Default = True
         TabOrder = 2
         OnClick = btnConverterBaseClick
       end

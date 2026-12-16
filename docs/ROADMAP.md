@@ -135,3 +135,7 @@ Na página da etapa 6:
 ## Etapa 12 — README
 
 README em pt-BR: para que serve o programa e o que cada botão faz. Incluir o limite do `System.Zip` sem ZIP64 (65.535 entradas e 4 GB).
+
+## Backlog
+
+- Complemento de dois para números negativos no conversor de bases (por exemplo, -1 = ffffffffffffffff).
