@@ -17,6 +17,7 @@ type
   TClassesSenha = set of TClasseSenha;
 
   function IndiceAceito(Valor: Byte; Limite: Integer; out Indice: Integer): Boolean;
+  function IndiceAceito16(Valor: Word; Limite: Integer; out Indice: Integer): Boolean;
   function GerarSenha(Tamanho: Integer; Classes: TClassesSenha; ExcluirAmbiguos: Boolean): string;
   function GerarTokenHex(QuantidadeBytes: Integer): string;
   function GerarTokenBase64Url(QuantidadeBytes: Integer): string;
@@ -92,15 +93,47 @@ begin
   end;
 end;
 
+function IndiceAceito16(Valor: Word; Limite: Integer; out Indice: Integer): Boolean;
+var
+  Teto, N: Integer;
+begin
+  if (Limite < 1) or (Limite > 65536) then
+    raise Exception.Create('Limite de índice inválido.');
+  N := Integer(Valor);
+  Teto := 65536 - (65536 mod Limite);
+  if N >= Teto then
+  begin
+    Indice := -1;
+    Result := False;
+  end
+  else
+  begin
+    Indice := N mod Limite;
+    Result := True;
+  end;
+end;
+
 function ProximoIndice(Limite: Integer): Integer;
 var
   Bloco: TBytes;
+  N: Integer;
 begin
   Result := -1;
-  SetLength(Bloco, 1);
-  repeat
-    BytesAleatorios(Bloco);
-  until IndiceAceito(Bloco[0], Limite, Result);
+  if Limite <= 256 then
+  begin
+    SetLength(Bloco, 1);
+    repeat
+      BytesAleatorios(Bloco);
+    until IndiceAceito(Bloco[0], Limite, Result);
+  end
+  else
+  begin
+    SetLength(Bloco, 2);
+    repeat
+      BytesAleatorios(Bloco);
+      N := Integer(Bloco[0]) or (Integer(Bloco[1]) shl 8);
+    until IndiceAceito16(Word(N), Limite, Result);
+  end;
 end;
 
 function FiltrarAmbiguos(const Origem: string; Excluir: Boolean): string;

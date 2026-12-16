@@ -155,7 +155,7 @@ fpc -Mdelphi -Cior -FuUnits tests/TestHmac.lpr
 
 **Status:** implementada nesta branch, aguardando revisão.
 
-Botão **Senha** na barra. O tamanho é a quantidade de caracteres da senha, ou de bytes do token. A senha usa maiúsculas, minúsculas, dígitos e símbolos, com opção de tirar `0`, `O`, `o`, `1`, `l` e `I`. Cada classe marcada entra pelo menos uma vez, e a escolha de índice descarta o resto da divisão para não enviesar. O token é hex minúsculo ou Base64url, sem `=`. No Delphi os bytes vêm de `BCryptGenRandom`. No teste, de `/dev/urandom`.
+Botão **Senha** na barra. O tamanho é a quantidade de caracteres da senha, ou de bytes do token. A senha usa maiúsculas, minúsculas, dígitos e símbolos, com opção de tirar `0`, `O`, `o`, `1`, `l` e `I`. Cada classe marcada entra pelo menos uma vez. O índice até 256 sai de um byte; acima disso, de dois bytes (0..65535). Nos dois casos o resto da divisão é descartado, para não enviesar. O token é hex minúsculo ou Base64url, sem `=`. No Delphi os bytes vêm de `BCryptGenRandom`. No teste, de `/dev/urandom`.
 
 Verificação, na raiz do repositório:
 

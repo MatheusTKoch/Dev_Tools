@@ -95,6 +95,41 @@ begin
   end;
 end;
 
+procedure ConferirVies16(Limite: Integer);
+var
+  Valor, Indice, Aceitos, Esperado: Integer;
+  Conta: array of Integer;
+begin
+  SetLength(Conta, Limite);
+  Aceitos := 0;
+  for Valor := 0 to 65535 do
+    if IndiceAceito16(Word(Valor), Limite, Indice) then
+    begin
+      Verificar((Indice >= 0) and (Indice < Limite), 'indice16 fora');
+      Inc(Conta[Indice]);
+      Inc(Aceitos);
+    end
+    else
+      Verificar(Indice = -1, 'recusa16 sem -1');
+  Esperado := 65536 div Limite;
+  Verificar(Aceitos = Esperado * Limite, 'aceitos16');
+  Verificar(65536 - Aceitos = 65536 mod Limite, 'recusados16');
+  for Valor := 0 to Limite - 1 do
+    Verificar(Conta[Valor] = Esperado, 'vies16 ' + IntToStr(Limite));
+end;
+
+procedure ConferirLonga(Tamanho: Integer);
+var
+  S: string;
+begin
+  S := GerarSenha(Tamanho, [csMaiuscula, csMinuscula, csDigito, csSimbolo], False);
+  Verificar(Length(S) = Tamanho, 'tamanho ' + IntToStr(Tamanho));
+  Verificar(TemClasse(S, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 'maiuscula longa');
+  Verificar(TemClasse(S, 'abcdefghijklmnopqrstuvwxyz'), 'minuscula longa');
+  Verificar(TemClasse(S, '0123456789'), 'digito longo');
+  Verificar(TemClasse(S, '!@#$%^&*()-_=+[]{}:;,.?/'), 'simbolo longo');
+end;
+
 var
   S, Hexa, Url: string;
   i: Integer;
@@ -206,5 +241,10 @@ begin
   Verificar(IndiceAceito(249, 10, Indice) and (Indice = 9), '249');
   Verificar(not IndiceAceito(255, 10, Indice), '255 recusado');
   ConferirVies;
+  ConferirLonga(300);
+  ConferirLonga(4096);
+  ConferirVies16(257);
+  ConferirVies16(1000);
+  ConferirVies16(4096);
   Writeln('OK');
 end.
