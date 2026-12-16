@@ -79,6 +79,21 @@ begin
   end;
 end;
 
+procedure ZipDois(const ZipPath, Disco, NomeA, NomeB: string);
+var
+  Zip: TZipper;
+begin
+  Zip := TZipper.Create;
+  try
+    Zip.FileName := ZipPath;
+    Zip.Entries.AddFileEntry(Disco, NomeA);
+    Zip.Entries.AddFileEntry(Disco, NomeB);
+    Zip.ZipAllFiles;
+  finally
+    Zip.Free;
+  end;
+end;
+
 var
   Base, Origem, ZipBom, ZipMau, Destino, Fora: string;
   Qtd: Integer;
@@ -99,6 +114,23 @@ begin
   EsperaInseguro('');
   EsperaInseguro('foo/..');
   EsperaInseguro('.');
+  EsperaInseguro('.. ');
+  EsperaInseguro('foo/.. /x');
+  EsperaInseguro('.../x');
+  EsperaInseguro('NUL');
+  EsperaInseguro('foo/NUL');
+  EsperaInseguro('nul.txt');
+  EsperaInseguro('CON');
+  EsperaInseguro('prn.txt');
+  EsperaInseguro('AUX');
+  EsperaInseguro('COM1');
+  EsperaInseguro('com9.txt');
+  EsperaInseguro('LPT1');
+  EsperaInseguro('lpt9.dat');
+  Verificar(CaminhoSeguroNoZip('foo.../x') = 'foo/x', 'pontos finais');
+  Verificar(CaminhoSeguroNoZip('a..b/c') = 'a..b/c', 'pontos no meio');
+  Verificar(CaminhoSeguroNoZip('COM10/x') = 'COM10/x', 'com10 nao e dispositivo');
+  Verificar(CaminhoSeguroNoZip('nota.txt') = 'nota.txt', 'nome comum');
 
   Base := IncludeTrailingPathDelimiter(GetTempDir) + 'devtools-extrair-test';
   ForceDirectories(Base);
@@ -141,6 +173,39 @@ begin
       Verificar(Pos('inseguro', E.Message) > 0, E.Message);
   end;
   Verificar(not FileExists(Fora), 'nao escapou da pasta');
+
+  GarantirCaminhoNoDestino(Destino,
+    IncludeTrailingPathDelimiter(Destino) + 'sub' + PathDelim + 'a.txt');
+  try
+    GarantirCaminhoNoDestino(Destino, IncludeTrailingPathDelimiter(Base) + 'fora.txt');
+    Falhar('prefixo deveria falhar');
+  except
+    on E: Exception do
+      Verificar(Pos('inseguro', E.Message) > 0, 'prefixo: ' + E.Message);
+  end;
+  ForceDirectories(IncludeTrailingPathDelimiter(Base) + 'foo');
+  ForceDirectories(IncludeTrailingPathDelimiter(Base) + 'foo2');
+  try
+    GarantirCaminhoNoDestino(IncludeTrailingPathDelimiter(Base) + 'foo',
+      IncludeTrailingPathDelimiter(Base) + 'foo2' + PathDelim + 'a.txt');
+    Falhar('prefixo foo2 deveria falhar');
+  except
+    on E: Exception do
+      Verificar(Pos('inseguro', E.Message) > 0, 'prefixo foo2: ' + E.Message);
+  end;
+
+  ZipDois(ZipMau, Origem, 'A.txt', 'a.txt');
+  try
+    ExtrairZip(ZipMau, Destino, True);
+    Falhar('nomes com caixa diferente deveriam falhar');
+  except
+    on E: Exception do
+      Verificar(Pos('inseguro', E.Message) > 0, 'caixa: ' + E.Message);
+  end;
+  Verificar(not FileExists(IncludeTrailingPathDelimiter(Destino) + 'A.txt'),
+    'nao gravou A.txt');
+  Verificar(not FileExists(IncludeTrailingPathDelimiter(Destino) + 'a.txt'),
+    'nao gravou a.txt');
 
   DeleteFile(Origem);
   DeleteFile(ZipBom);
