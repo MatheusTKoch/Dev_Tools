@@ -141,7 +141,15 @@ fpc -Mdelphi -FuUnits tests/TestExtrair.lpr
 
 ## Etapa 8 — HMAC-SHA256
 
-Na página de hash, HMAC-SHA256 (texto e, se couber no mesmo fluxo, arquivo em blocos).
+**Status:** implementada nesta branch, aguardando revisão.
+
+Na página de hash. Mensagem e chave são texto em UTF-8. A chave pode ser hexadecimal. A saída é hex minúsculo ou Base64. No Delphi, `THashSHA2.GetHMAC`. O teste usa os vetores do RFC 4231, inclusive chave maior que o bloco e mensagem vazia.
+
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -Cior -FuUnits tests/TestHmac.lpr
+```
 
 ## Etapa 9 — Gerador de senha e token
 
