@@ -92,7 +92,7 @@ fpc -Mdelphi -FuUnits tests/TestBaseNumerica.lpr
 **Status:** implementada nesta branch, aguardando revisão.
 
 - Codificar e decodificar arquivo.
-- Base64url, para token e query string.
+- Base64url, para token e query string. A codificação URL não grava `=`. Arquivo acima de 32 MB não entra no memo.
 - Tirar o `ShowMessage` de dentro de `uBase64` e tratar o erro no formulário com `ErrorTreatment`.
 - Manter o fluxo atual dos memos (entrada → saída no Encode, saída → entrada no Decode).
 

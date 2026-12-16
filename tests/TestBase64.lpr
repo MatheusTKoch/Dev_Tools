@@ -91,6 +91,8 @@ end;
 var
   Dados, Volta: TBytes;
   Codigo, Base, Origem, Destino: string;
+  Stream: TFileStream;
+  B: Byte;
 begin
   Verificar(EncodeBase64('') = '', 'vazio');
   Verificar(DecodeBase64('') = '', 'decode vazio');
@@ -100,6 +102,10 @@ begin
   Verificar(EncodeBase64('foob') = 'Zm9vYg==', 'rfc foob');
   Verificar(EncodeBase64('fooba') = 'Zm9vYmE=', 'rfc fooba');
   Verificar(EncodeBase64('foobar') = 'Zm9vYmFy', 'rfc foobar');
+  Verificar(EncodeBase64('f', True) = 'Zg', 'url sem igual');
+  Verificar(EncodeBase64('fo', True) = 'Zm8', 'url dois sem igual');
+  Verificar(EncodeBase64('foo', True) = 'Zm9v', 'url tres');
+  Verificar(Pos('=', EncodeBase64('f', True)) = 0, 'url nao grava igual');
   Verificar(DecodeBase64('Zm9vYmFy') = 'foobar', 'rfc volta');
   Verificar(DecodeBase64('Zm8') = 'fo', 'sem padding');
   Verificar(DecodeBase64('Zm8=') = 'fo', 'com padding');
@@ -136,11 +142,29 @@ begin
   Codigo := EncodeArquivoBase64(Origem, True);
   Verificar(Pos('+', Codigo) = 0, 'arquivo url sem mais');
   Verificar(Pos('/', Codigo) = 0, 'arquivo url sem barra');
+  Verificar(Pos('=', Codigo) = 0, 'arquivo url sem igual');
   GravarArquivoBase64(Codigo, Destino, True);
   Volta := Ler(Destino);
   Verificar(Iguais(Volta, Dados), 'arquivo ida e volta');
   DeleteFile(Origem);
   DeleteFile(Destino);
+  Origem := IncludeTrailingPathDelimiter(Base) + 'grande.bin';
+  Stream := TFileStream.Create(Origem, fmCreate);
+  try
+    Stream.Seek(Int64(32) * 1024 * 1024, soBeginning);
+    B := 0;
+    Stream.WriteBuffer(B, 1);
+  finally
+    Stream.Free;
+  end;
+  try
+    EncodeArquivoBase64(Origem, False);
+    Falhar('arquivo grande deveria falhar');
+  except
+    on E: Exception do
+      Verificar(Pos('grande', E.Message) > 0, 'mensagem de tamanho: ' + E.Message);
+  end;
+  DeleteFile(Origem);
   RemoveDir(Base);
   Writeln('OK');
 end.

@@ -47,7 +47,10 @@ begin
   if n = 0 then
     Exit('');
   Alfabeto := AlfabetoDe(Url);
-  SetLength(Result, ((n + 2) div 3) * 4);
+  if Url then
+    SetLength(Result, (n * 4 + 2) div 3)
+  else
+    SetLength(Result, ((n + 2) div 3) * 4);
   p := 1;
   i := 0;
   while i < n do
@@ -64,15 +67,27 @@ begin
     V := (Cardinal(b0) shl 16) or (Cardinal(b1) shl 8) or Cardinal(b2);
     Result[p] := Alfabeto[((V shr 18) and 63) + 1];
     Result[p + 1] := Alfabeto[((V shr 12) and 63) + 1];
-    if i + 1 >= n then
-      Result[p + 2] := '='
-    else
-      Result[p + 2] := Alfabeto[((V shr 6) and 63) + 1];
-    if i + 2 >= n then
-      Result[p + 3] := '='
-    else
-      Result[p + 3] := Alfabeto[(V and 63) + 1];
-    Inc(p, 4);
+    Inc(p, 2);
+    if i + 1 < n then
+    begin
+      Result[p] := Alfabeto[((V shr 6) and 63) + 1];
+      Inc(p);
+    end
+    else if not Url then
+    begin
+      Result[p] := '=';
+      Inc(p);
+    end;
+    if i + 2 < n then
+    begin
+      Result[p] := Alfabeto[(V and 63) + 1];
+      Inc(p);
+    end
+    else if not Url then
+    begin
+      Result[p] := '=';
+      Inc(p);
+    end;
     Inc(i, 3);
   end;
 end;
@@ -239,17 +254,23 @@ begin
 end;
 
 function EncodeArquivoBase64(const Caminho: string; Url: Boolean): string;
+const
+  MaximoMemo = Int64(32) * 1024 * 1024;
 var
   Stream: TFileStream;
   Dados: TBytes;
+  Tamanho: Int64;
 begin
   if not FileExists(Caminho) then
     raise Exception.Create('O arquivo não existe.');
   Stream := TFileStream.Create(Caminho, fmOpenRead or fmShareDenyNone);
   try
-    SetLength(Dados, Stream.Size);
-    if Stream.Size > 0 then
-      Stream.ReadBuffer(Dados[0], Stream.Size);
+    Tamanho := Stream.Size;
+    if Tamanho > MaximoMemo then
+      raise Exception.Create('O arquivo é grande demais para exibir no memo.');
+    SetLength(Dados, Integer(Tamanho));
+    if Tamanho > 0 then
+      Stream.ReadBuffer(Dados[0], Integer(Tamanho));
   finally
     Stream.Free;
   end;
