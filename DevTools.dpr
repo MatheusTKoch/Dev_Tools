@@ -7,7 +7,8 @@ uses
   uCompressao in 'Units\uCompressao.pas',
   uHash in 'Units\uHash.pas',
   uBaseNumerica in 'Units\uBaseNumerica.pas',
-  uTexto in 'Units\uTexto.pas';
+  uTexto in 'Units\uTexto.pas',
+  uSenha in 'Units\uSenha.pas';
 
 {$R *.res}
 

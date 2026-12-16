@@ -147,6 +147,7 @@
         <DCCReference Include="Units\uHash.pas"/>
         <DCCReference Include="Units\uBaseNumerica.pas"/>
         <DCCReference Include="Units\uTexto.pas"/>
+        <DCCReference Include="Units\uSenha.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
