@@ -89,10 +89,18 @@ fpc -Mdelphi -FuUnits tests/TestBaseNumerica.lpr
 
 ## Etapa 4 — Base64 além do texto
 
+**Status:** implementada nesta branch, aguardando revisão.
+
 - Codificar e decodificar arquivo.
 - Base64url, para token e query string.
 - Tirar o `ShowMessage` de dentro de `uBase64` e tratar o erro no formulário com `ErrorTreatment`.
 - Manter o fluxo atual dos memos (entrada → saída no Encode, saída → entrada no Decode).
+
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -FuUnits tests/TestBase64.lpr
+```
 
 ## Etapa 5 — Título e uses
 

@@ -167,6 +167,32 @@ object Form1: TForm1
         TabOrder = 5
         OnClick = btnClearBase64Click
       end
+      object chkBase64Url: TCheckBox
+        Left = 200
+        Top = 56
+        Width = 97
+        Height = 17
+        Caption = 'Base64url'
+        TabOrder = 6
+      end
+      object btnEncodeArquivoBase64: TButton
+        Left = 30
+        Top = 348
+        Width = 140
+        Height = 25
+        Caption = 'Encode file'
+        TabOrder = 7
+        OnClick = btnEncodeArquivoBase64Click
+      end
+      object btnDecodeArquivoBase64: TButton
+        Left = 180
+        Top = 348
+        Width = 140
+        Height = 25
+        Caption = 'Decode file'
+        TabOrder = 8
+        OnClick = btnDecodeArquivoBase64Click
+      end
     end
     object TabCalc: TTabSheet
       Caption = 'Calc'

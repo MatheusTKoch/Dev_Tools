@@ -30,6 +30,9 @@ type
     btnClearBase64: TButton;
     memoOutputBase64: TMemo;
     memoInputBase64: TMemo;
+    chkBase64Url: TCheckBox;
+    btnEncodeArquivoBase64: TButton;
+    btnDecodeArquivoBase64: TButton;
     lblHashTitleHash: TLabel;
     lblTypeSelectHash: TLabel;
     btnTextHash: TButton;
@@ -72,6 +75,8 @@ type
     procedure btnClearBase64Click(Sender: TObject);
     procedure btnCopyBase64Click(Sender: TObject);
     procedure btnEncodeBase64Click(Sender: TObject);
+    procedure btnEncodeArquivoBase64Click(Sender: TObject);
+    procedure btnDecodeArquivoBase64Click(Sender: TObject);
     procedure ErrorTreatment(const Operation: string; E: exception);
     procedure btnClearHashClick(Sender: TObject);
     procedure btnCopyHashClick(Sender: TObject);
@@ -158,12 +163,89 @@ end;
 
 procedure TForm1.btnDecodeBase64Click(Sender: TObject);
 begin
-  memoInputBase64.Text := uBase64.DecodeBase64(memoOutputBase64.Text);
+  try
+    memoInputBase64.Text := uBase64.DecodeBase64(memoOutputBase64.Text,
+      chkBase64Url.Checked);
+  except
+    on E: Exception do
+    begin
+      memoInputBase64.Text := '';
+      ErrorTreatment('decodificação', E);
+    end;
+  end;
 end;
 
 procedure TForm1.btnEncodeBase64Click(Sender: TObject);
 begin
-  memoOutputBase64.Text := uBase64.EncodeBase64(memoInputBase64.Text);
+  try
+    memoOutputBase64.Text := uBase64.EncodeBase64(memoInputBase64.Text,
+      chkBase64Url.Checked);
+  except
+    on E: Exception do
+    begin
+      memoOutputBase64.Text := '';
+      ErrorTreatment('codificação', E);
+    end;
+  end;
+end;
+
+procedure TForm1.btnEncodeArquivoBase64Click(Sender: TObject);
+var
+  OpenDialog: TOpenDialog;
+begin
+  OpenDialog := TOpenDialog.Create(nil);
+  try
+    OpenDialog.Title := 'Selecione o arquivo';
+    OpenDialog.Filter := 'Todos os arquivos (*.*)|*.*';
+    OpenDialog.Options := OpenDialog.Options + [ofFileMustExist, ofPathMustExist];
+    if not OpenDialog.Execute then
+      Exit;
+    Screen.Cursor := crHourGlass;
+    try
+      try
+        memoOutputBase64.Text := uBase64.EncodeArquivoBase64(OpenDialog.FileName,
+          chkBase64Url.Checked);
+      finally
+        Screen.Cursor := crDefault;
+      end;
+    except
+      on E: Exception do
+      begin
+        memoOutputBase64.Text := '';
+        ErrorTreatment('codificação do arquivo', E);
+      end;
+    end;
+  finally
+    OpenDialog.Free;
+  end;
+end;
+
+procedure TForm1.btnDecodeArquivoBase64Click(Sender: TObject);
+var
+  SaveDialog: TSaveDialog;
+begin
+  SaveDialog := TSaveDialog.Create(nil);
+  try
+    SaveDialog.Title := 'Salvar arquivo decodificado';
+    SaveDialog.Filter := 'Todos os arquivos (*.*)|*.*';
+    SaveDialog.Options := SaveDialog.Options + [ofOverwritePrompt];
+    if not SaveDialog.Execute then
+      Exit;
+    Screen.Cursor := crHourGlass;
+    try
+      try
+        uBase64.GravarArquivoBase64(memoOutputBase64.Text, SaveDialog.FileName,
+          chkBase64Url.Checked);
+      finally
+        Screen.Cursor := crDefault;
+      end;
+    except
+      on E: Exception do
+        ErrorTreatment('decodificação do arquivo', E);
+    end;
+  finally
+    SaveDialog.Free;
+  end;
 end;
 
 procedure TForm1.btnFileHashClick(Sender: TObject);
