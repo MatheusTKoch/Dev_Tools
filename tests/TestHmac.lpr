@@ -73,6 +73,9 @@ begin
   Igual(HmacSha256(Texto('Test Using Larger Than Block-Size Key - Hash Key First'),
     Repetir($aa, 131)),
     '60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54', 'chave longa');
+  Igual(HmacSha256(Texto('Test Using Larger Than Block-Size Key and Larger Than One Block-Size Data'),
+    Repetir($aa, 131)),
+    'c9731f25665706dab8200d9ce68fad2cbac48efc4a5f72292e4eeb81e7d29298', 'rfc 7');
   Igual(HmacSha256(nil, nil),
     'b613679a0814d9ec772f95d778c35fc5ff1697c493715653c6c712144292c5ad', 'vazio');
 

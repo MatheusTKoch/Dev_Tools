@@ -404,7 +404,7 @@ begin
 {$IFDEF FPC}
   Result := HmacSha256Fpc(Mensagem, Chave);
 {$ELSE}
-  Result := THashSHA2.GetHMAC(Mensagem, Chave, SHA256);
+  Result := THashSHA2.GetHMACAsBytes(Mensagem, Chave, SHA256);
 {$ENDIF}
 end;
 
