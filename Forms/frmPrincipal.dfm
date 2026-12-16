@@ -541,6 +541,83 @@ object Form1: TForm1
         TabOrder = 1
         OnClick = btnSalvarArquivoClick
       end
+      object lblExtrairTitulo: TLabel
+        Left = 2
+        Top = 240
+        Width = 82
+        Height = 21
+        Caption = 'Extrair ZIP'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Segoe UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object lblStatusZip: TLabel
+        Left = 210
+        Top = 284
+        Width = 190
+        Height = 15
+        AutoSize = False
+        Caption = 'Nenhum ZIP selecionado!'
+        EllipsisPosition = epPathEllipsis
+        ShowAccelChar = False
+      end
+      object lblStatusDestino: TLabel
+        Left = 210
+        Top = 324
+        Width = 190
+        Height = 15
+        AutoSize = False
+        Caption = 'Nenhuma pasta de destino!'
+        EllipsisPosition = epPathEllipsis
+        ShowAccelChar = False
+      end
+      object lblStatusExtracao: TLabel
+        Left = 210
+        Top = 400
+        Width = 190
+        Height = 15
+        AutoSize = False
+        Caption = 'Extra'#231#227'o n'#227'o conclu'#237'da!'
+        ShowAccelChar = False
+      end
+      object btnSelecionarZip: TButton
+        Left = 64
+        Top = 280
+        Width = 140
+        Height = 25
+        Caption = 'Selecionar ZIP'
+        TabOrder = 2
+        OnClick = btnSelecionarZipClick
+      end
+      object btnSelecionarDestino: TButton
+        Left = 64
+        Top = 320
+        Width = 140
+        Height = 25
+        Caption = 'Pasta de destino'
+        TabOrder = 3
+        OnClick = btnSelecionarDestinoClick
+      end
+      object chkSubstituirZip: TCheckBox
+        Left = 64
+        Top = 360
+        Width = 220
+        Height = 17
+        Caption = 'Substituir arquivos existentes'
+        TabOrder = 4
+      end
+      object btnExtrairZip: TButton
+        Left = 64
+        Top = 396
+        Width = 140
+        Height = 25
+        Caption = 'Extrair'
+        TabOrder = 5
+        OnClick = btnExtrairZipClick
+      end
     end
     object TabTexto: TTabSheet
       Caption = 'Texto'

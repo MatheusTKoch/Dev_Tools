@@ -8,6 +8,9 @@ interface
   function CaminhoRelativoNoZip(const PastaBase, Arquivo: string): string;
   function CompactarPasta(const PastaOrigem, ArquivoZip: string): Integer;
   procedure SubstituirArquivo(const Origem, Destino: string);
+  function CaminhoSeguroNoZip(const NomeNoZip: string): string;
+  function ExtrairZip(const ArquivoZip, PastaDestino: string;
+    Substituir: Boolean): Integer;
 
 implementation
 
@@ -233,6 +236,209 @@ begin
   finally
     Incluidos.Free;
     Arquivos.Free;
+  end;
+end;
+
+function CaminhoSeguroNoZip(const NomeNoZip: string): string;
+var
+  S, Parte: string;
+  i, Inicio: Integer;
+  Diretorio: Boolean;
+  Partes: TStringList;
+begin
+  if Pos(#0, NomeNoZip) > 0 then
+    raise Exception.Create('Caminho inseguro no ZIP.');
+  S := StringReplace(NomeNoZip, '\', '/', [rfReplaceAll]);
+  if S = '' then
+    raise Exception.Create('Caminho inseguro no ZIP.');
+  if S[1] = '/' then
+    raise Exception.Create('Caminho inseguro no ZIP.');
+  if Pos(':', S) > 0 then
+    raise Exception.Create('Caminho inseguro no ZIP.');
+
+  Diretorio := S[Length(S)] = '/';
+  Partes := TStringList.Create;
+  try
+    Inicio := 1;
+    for i := 1 to Length(S) do
+      if S[i] = '/' then
+      begin
+        Parte := Copy(S, Inicio, i - Inicio);
+        Inicio := i + 1;
+        if (Parte <> '') and (Parte <> '.') then
+        begin
+          if Parte = '..' then
+            raise Exception.Create('Caminho inseguro no ZIP.');
+          Partes.Add(Parte);
+        end;
+      end;
+    if Inicio <= Length(S) then
+    begin
+      Parte := Copy(S, Inicio, MaxInt);
+      if (Parte <> '') and (Parte <> '.') then
+      begin
+        if Parte = '..' then
+          raise Exception.Create('Caminho inseguro no ZIP.');
+        Partes.Add(Parte);
+      end;
+    end;
+    if Partes.Count = 0 then
+      raise Exception.Create('Caminho inseguro no ZIP.');
+    Result := Partes[0];
+    for i := 1 to Partes.Count - 1 do
+      Result := Result + '/' + Partes[i];
+    if Diretorio then
+      Result := Result + '/';
+  finally
+    Partes.Free;
+  end;
+end;
+
+function EhDiretorioNoZip(const Relativo: string): Boolean;
+begin
+  Result := (Relativo <> '') and (Relativo[Length(Relativo)] = '/');
+end;
+
+function CaminhoNoDisco(const PastaDestino, Relativo: string): string;
+var
+  S: string;
+begin
+  S := Relativo;
+  if EhDiretorioNoZip(S) then
+    SetLength(S, Length(S) - 1);
+  Result := IncludeTrailingPathDelimiter(PastaDestino) +
+    StringReplace(S, '/', PathDelim, [rfReplaceAll]);
+end;
+
+procedure GravarBytes(const Caminho: string; const Dados: TBytes);
+var
+  Pasta: string;
+  Stream: TFileStream;
+begin
+  Pasta := ExtractFilePath(Caminho);
+  if (Pasta <> '') and (not ForceDirectories(Pasta)) then
+    raise Exception.Create('Não foi possível criar a pasta de destino.');
+  Stream := TFileStream.Create(Caminho, fmCreate);
+  try
+    if Length(Dados) > 0 then
+      Stream.WriteBuffer(Dados[0], Length(Dados));
+  finally
+    Stream.Free;
+  end;
+end;
+
+{$IFDEF FPC}
+type
+  TExtratorSeguro = class
+    Pasta: string;
+    procedure AoCriar(Sender: TObject; var AStream: TStream;
+      AItem: TFullZipFileEntry);
+  end;
+
+procedure TExtratorSeguro.AoCriar(Sender: TObject; var AStream: TStream;
+  AItem: TFullZipFileEntry);
+var
+  Rel, Disco: string;
+begin
+  Rel := CaminhoSeguroNoZip(String(AItem.ArchiveFileName));
+  Disco := CaminhoNoDisco(Pasta, Rel);
+  if EhDiretorioNoZip(Rel) or AItem.IsDirectory then
+  begin
+    if not ForceDirectories(Disco) then
+      raise Exception.Create('Não foi possível criar a pasta de destino.');
+    AStream := nil;
+  end
+  else
+  begin
+    if not ForceDirectories(ExtractFilePath(Disco)) then
+      raise Exception.Create('Não foi possível criar a pasta de destino.');
+    AStream := TFileStream.Create(Disco, fmCreate);
+  end;
+end;
+{$ENDIF}
+
+function ExtrairZip(const ArquivoZip, PastaDestino: string;
+  Substituir: Boolean): Integer;
+var
+  i: Integer;
+  Rel, Disco: string;
+{$IFDEF FPC}
+  Zip: TUnZipper;
+  Extrator: TExtratorSeguro;
+{$ELSE}
+  Zip: TZipFile;
+  Dados: TBytes;
+{$ENDIF}
+begin
+  Result := 0;
+  if not FileExists(ArquivoZip) then
+    raise Exception.Create('O arquivo ZIP não existe.');
+  if not DirectoryExists(PastaDestino) then
+    raise Exception.Create('A pasta de destino não existe.');
+
+{$IFDEF FPC}
+  Zip := TUnZipper.Create;
+{$ELSE}
+  Zip := TZipFile.Create;
+{$ENDIF}
+  try
+{$IFDEF FPC}
+    Zip.FileName := ArquivoZip;
+    Zip.Examine;
+    for i := 0 to Zip.Entries.Count - 1 do
+    begin
+      Rel := CaminhoSeguroNoZip(String(Zip.Entries[i].ArchiveFileName));
+      if EhDiretorioNoZip(Rel) then
+        Continue;
+      Disco := CaminhoNoDisco(PastaDestino, Rel);
+      if (not Substituir) and FileExists(Disco) then
+        raise Exception.Create('O arquivo já existe no destino: ' + Rel);
+    end;
+    Extrator := TExtratorSeguro.Create;
+    try
+      Extrator.Pasta := PastaDestino;
+      Zip.OnCreateStream := Extrator.AoCriar;
+      Zip.UnZipAllFiles;
+    finally
+      Extrator.Free;
+    end;
+    for i := 0 to Zip.Entries.Count - 1 do
+    begin
+      Rel := CaminhoSeguroNoZip(String(Zip.Entries[i].ArchiveFileName));
+      if not EhDiretorioNoZip(Rel) then
+        Inc(Result);
+    end;
+{$ELSE}
+    Zip.Open(ArquivoZip, zmRead);
+    for i := 0 to Zip.FileCount - 1 do
+    begin
+      Rel := CaminhoSeguroNoZip(Zip.FileNames[i]);
+      if EhDiretorioNoZip(Rel) then
+        Continue;
+      Disco := CaminhoNoDisco(PastaDestino, Rel);
+      if (not Substituir) and FileExists(Disco) then
+        raise Exception.Create('O arquivo já existe no destino: ' + Rel);
+    end;
+    for i := 0 to Zip.FileCount - 1 do
+    begin
+      Rel := CaminhoSeguroNoZip(Zip.FileNames[i]);
+      Disco := CaminhoNoDisco(PastaDestino, Rel);
+      if EhDiretorioNoZip(Rel) then
+      begin
+        if not ForceDirectories(Disco) then
+          raise Exception.Create('Não foi possível criar a pasta de destino.');
+      end
+      else
+      begin
+        Zip.Read(i, Dados);
+        GravarBytes(Disco, Dados);
+        Inc(Result);
+      end;
+    end;
+    Zip.Close;
+{$ENDIF}
+  finally
+    Zip.Free;
   end;
 end;
 

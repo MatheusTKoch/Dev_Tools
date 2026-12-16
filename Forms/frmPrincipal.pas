@@ -51,6 +51,14 @@ type
     lblStatusArquivo: TLabel;
     btnSalvarArquivo: TButton;
     lblStatusCompressao: TLabel;
+    lblExtrairTitulo: TLabel;
+    btnSelecionarZip: TButton;
+    lblStatusZip: TLabel;
+    btnSelecionarDestino: TButton;
+    lblStatusDestino: TLabel;
+    chkSubstituirZip: TCheckBox;
+    btnExtrairZip: TButton;
+    lblStatusExtracao: TLabel;
     lblTitleBase: TLabel;
     lblInputBase: TLabel;
     edtValorBase: TEdit;
@@ -105,6 +113,9 @@ type
     procedure btnGenerateHashClick(Sender: TObject);
     procedure btnSelecionarArquivoClick(Sender: TObject);
     procedure btnSalvarArquivoClick(Sender: TObject);
+    procedure btnSelecionarZipClick(Sender: TObject);
+    procedure btnSelecionarDestinoClick(Sender: TObject);
+    procedure btnExtrairZipClick(Sender: TObject);
     procedure btnDecodeBase64Click(Sender: TObject);
     procedure btnConverterBaseClick(Sender: TObject);
     procedure btnLimparBaseClick(Sender: TObject);
@@ -119,6 +130,8 @@ type
 
   private
     FPastaSelecionada: string;
+    FArquivoZipExtrair: string;
+    FPastaDestinoExtrair: string;
     FArquivoHash: string;
     FModoArquivoHash: Boolean;
   public
@@ -504,6 +517,83 @@ procedure TForm1.CompButtonClick(Sender: TObject);
 begin
   MainClient.ActivePage := TabComp;
   HighlightActiveButton(CompButton);
+end;
+
+procedure TForm1.btnSelecionarZipClick(Sender: TObject);
+var
+  OpenDialog: TOpenDialog;
+begin
+  OpenDialog := TOpenDialog.Create(nil);
+  try
+    OpenDialog.Title := 'Selecione o arquivo ZIP';
+    OpenDialog.Filter := 'Arquivo ZIP (*.zip)|*.zip';
+    OpenDialog.Options := OpenDialog.Options + [ofFileMustExist, ofPathMustExist];
+    if not OpenDialog.Execute then
+      Exit;
+    FArquivoZipExtrair := OpenDialog.FileName;
+    lblStatusZip.Caption := FArquivoZipExtrair;
+    lblStatusExtracao.Caption := 'Extração não concluída!';
+  finally
+    OpenDialog.Free;
+  end;
+end;
+
+procedure TForm1.btnSelecionarDestinoClick(Sender: TObject);
+var
+  PastaDialog: TFileOpenDialog;
+begin
+  PastaDialog := TFileOpenDialog.Create(nil);
+  try
+    PastaDialog.Title := 'Selecione a pasta de destino';
+    PastaDialog.Options := [fdoPickFolders, fdoPathMustExist, fdoForceFileSystem];
+    if not PastaDialog.Execute then
+      Exit;
+    FPastaDestinoExtrair := PastaDialog.FileName;
+    lblStatusDestino.Caption := FPastaDestinoExtrair;
+    lblStatusExtracao.Caption := 'Extração não concluída!';
+  finally
+    PastaDialog.Free;
+  end;
+end;
+
+procedure TForm1.btnExtrairZipClick(Sender: TObject);
+var
+  Qtd: Integer;
+begin
+  if Trim(FArquivoZipExtrair) = '' then
+  begin
+    ShowMessage('Selecione um arquivo ZIP.');
+    Exit;
+  end;
+  if Trim(FPastaDestinoExtrair) = '' then
+  begin
+    ShowMessage('Selecione a pasta de destino.');
+    Exit;
+  end;
+
+  lblStatusExtracao.Caption := 'Extraindo...';
+  lblStatusExtracao.Update;
+  Screen.Cursor := crHourGlass;
+  try
+    try
+      Qtd := uCompressao.ExtrairZip(FArquivoZipExtrair, FPastaDestinoExtrair,
+        chkSubstituirZip.Checked);
+    finally
+      Screen.Cursor := crDefault;
+    end;
+    if Qtd = 0 then
+      lblStatusExtracao.Caption := 'Nenhum arquivo no ZIP.'
+    else if Qtd = 1 then
+      lblStatusExtracao.Caption := '1 arquivo extraído.'
+    else
+      lblStatusExtracao.Caption := IntToStr(Qtd) + ' arquivos extraídos.';
+  except
+    on E: Exception do
+    begin
+      lblStatusExtracao.Caption := 'Extração não concluída!';
+      ErrorTreatment('extração', E);
+    end;
+  end;
 end;
 
 procedure TForm1.TextoButtonClick(Sender: TObject);
