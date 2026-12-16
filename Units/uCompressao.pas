@@ -7,6 +7,7 @@ interface
 
   function CaminhoRelativoNoZip(const PastaBase, Arquivo: string): string;
   function CompactarPasta(const PastaOrigem, ArquivoZip: string): Integer;
+  procedure SubstituirArquivo(const Origem, Destino: string);
 
 implementation
 
@@ -19,6 +20,9 @@ uses
 {$ELSE}
   System.SysUtils, System.Classes, System.Zip;
 {$ENDIF}
+
+var
+  SementePronta: Boolean = False;
 
 function DelimitadorDe(const Caminho: string): Char;
 var
@@ -78,10 +82,13 @@ procedure ColetarArquivos(const Pasta: string; Arquivos: TStringList);
 var
   Busca: TSearchRec;
   Caminho: string;
+  Codigo: Integer;
 begin
-  if FindFirst(IncludeTrailingPathDelimiter(Pasta) + '*',
-    faAnyFile or faSymLink, Busca) <> 0 then
-    raise Exception.Create('Não foi possível ler a pasta selecionada.');
+  Codigo := FindFirst(IncludeTrailingPathDelimiter(Pasta) + '*',
+    faAnyFile or faSymLink, Busca);
+  if Codigo <> 0 then
+    raise Exception.Create('Não foi possível ler a pasta selecionada. ' +
+      SysErrorMessage(Codigo));
   try
     repeat
       if (Busca.Name = '.') or (Busca.Name = '..') then
@@ -107,42 +114,51 @@ begin
     (CaminhoRelativoNoZip(PastaOrigem, Arquivo) <> '');
 end;
 
-procedure CopiarArquivo(const Origem, Destino: string);
+function NomeUnico(const Diretorio, NomeBase, Sufixo: string): string;
 var
-  Entrada, Saida: TFileStream;
-  Buffer: array[0..65535] of Byte;
-  Lidos: Integer;
+  Pasta: string;
 begin
-  Entrada := TFileStream.Create(Origem, fmOpenRead or fmShareDenyWrite);
-  try
-    Saida := TFileStream.Create(Destino, fmCreate);
-    try
-      repeat
-        Lidos := Entrada.Read(Buffer, SizeOf(Buffer));
-        if Lidos > 0 then
-          Saida.WriteBuffer(Buffer, Lidos);
-      until Lidos = 0;
-    finally
-      Saida.Free;
-    end;
-  finally
-    Entrada.Free;
+  if not SementePronta then
+  begin
+    Randomize;
+    SementePronta := True;
   end;
+
+  Pasta := IncludeTrailingPathDelimiter(Diretorio);
+  repeat
+    Result := Pasta + NomeBase + '.' + IntToHex(Random($7FFFFFFF), 8) + Sufixo;
+  until not FileExists(Result);
 end;
 
 procedure SubstituirArquivo(const Origem, Destino: string);
+var
+  Backup: string;
+  TinhaDestino: Boolean;
 begin
-  if FileExists(Destino) and (not DeleteFile(Destino)) then
+  TinhaDestino := FileExists(Destino);
+  Backup := '';
+  if TinhaDestino then
   begin
-    DeleteFile(Origem);
+    Backup := NomeUnico(ExtractFilePath(Destino), NomeArquivo(Destino), '.bak');
+    if not RenameFile(Destino, Backup) then
+    begin
+      DeleteFile(Origem);
+      raise Exception.Create('Não foi possível substituir o arquivo de destino.');
+    end;
+  end;
+
+  if not RenameFile(Origem, Destino) then
+  begin
+    if TinhaDestino and (not RenameFile(Backup, Destino)) then
+      raise Exception.Create(
+        'Não foi possível substituir o arquivo de destino. ' +
+        'O arquivo anterior ficou em ' + Backup + ' e o novo em ' + Origem + '.');
     raise Exception.Create('Não foi possível substituir o arquivo de destino.');
   end;
 
-  if RenameFile(Origem, Destino) then
-    Exit;
-
-  CopiarArquivo(Origem, Destino);
-  DeleteFile(Origem);
+  if TinhaDestino and (not DeleteFile(Backup)) then
+    raise Exception.Create(
+      'O arquivo foi gravado, mas a cópia anterior não pôde ser removida.');
 end;
 
 function CompactarPasta(const PastaOrigem, ArquivoZip: string): Integer;
@@ -162,10 +178,7 @@ begin
   if not DirectoryExists(PastaOrigem) then
     raise Exception.Create('A pasta selecionada não existe.');
 
-  Parcial := IncludeTrailingPathDelimiter(GetTempDir) +
-    'devtools-compactar-' + NomeArquivo(ArquivoZip) + '.part';
-  if FileExists(Parcial) and (not DeleteFile(Parcial)) then
-    raise Exception.Create('Não foi possível preparar o arquivo temporário.');
+  Parcial := NomeUnico(ExtractFilePath(ArquivoZip), NomeArquivo(ArquivoZip), '.part');
 
   Arquivos := TStringList.Create;
   Incluidos := TStringList.Create;

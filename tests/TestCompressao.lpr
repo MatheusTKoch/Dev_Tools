@@ -6,7 +6,10 @@ program TestCompressao;
 { Verificacao da rotina de ZIP no Free Pascal. Nao entra no projeto Delphi. }
 
 uses
-  BaseUnix, SysUtils, Classes, uCompressao, Zipper;
+{$IFDEF UNIX}
+  BaseUnix,
+{$ENDIF}
+  SysUtils, Classes, uCompressao, Zipper;
 
 procedure Falhar(const Msg: string);
 begin
@@ -101,6 +104,16 @@ begin
   RemoveDir(Pasta);
 end;
 
+function PastaTem(const Pasta, Sufixo: string): Boolean;
+var
+  Busca: TSearchRec;
+begin
+  Result := FindFirst(IncludeTrailingPathDelimiter(Pasta) + '*' + Sufixo,
+    faAnyFile, Busca) = 0;
+  if Result then
+    FindClose(Busca);
+end;
+
 function TemEntrada(Unzip: TUnZipper; const Nome: string): Boolean;
 var
   i: Integer;
@@ -145,10 +158,13 @@ end;
 
 procedure TesteCompactacao;
 var
-  Base, Origem, Destino, Extraido, ZipFora, ZipDentro: string;
+  Base, Origem, Destino, Extraido, ZipFora, ZipDentro, Sentinela: string;
   Qtd: Integer;
 begin
   Base := IncludeTrailingPathDelimiter(GetTempDir) + 'devtools-zip-test';
+  Sentinela := IncludeTrailingPathDelimiter(GetTempDir) +
+    'devtools-compactar-pacote.zip.part';
+  Gravar(Sentinela, [42]);
   ApagarPasta(Base);
   Origem := IncludeTrailingPathDelimiter(Base) + 'origem';
   Destino := IncludeTrailingPathDelimiter(Base) + 'saida';
@@ -163,13 +179,17 @@ begin
   Gravar(IncludeTrailingPathDelimiter(Origem) + 'meu arquivo.txt', [Ord('x')]);
   Gravar(IncludeTrailingPathDelimiter(Origem) + 'vazio.txt', []);
   Gravar(IncludeTrailingPathDelimiter(Origem) + '.oculto', [Ord('z')]);
+{$IFDEF UNIX}
   if fpSymlink(PAnsiChar(AnsiString(Origem)),
     PAnsiChar(AnsiString(IncludeTrailingPathDelimiter(Origem) + 'loop'))) <> 0 then
     Falhar('nao criou o atalho');
+{$ENDIF}
 
   ZipFora := IncludeTrailingPathDelimiter(Destino) + 'pacote.zip';
   Qtd := CompactarPasta(Origem, ZipFora);
   Verificar(Qtd = 5, 'contagem fora da pasta');
+  Verificar(not PastaTem(Destino, '.part'), 'sem .part apos sucesso');
+  Verificar(not PastaTem(Destino, '.bak'), 'sem .bak apos sucesso');
   ExigirZip(ZipFora, Extraido, 5);
   Verificar(Ler(IncludeTrailingPathDelimiter(Extraido) + 'sub' + PathDelim + 'a.txt')[0] = Ord('o'),
     'conteudo inicial');
@@ -212,13 +232,54 @@ begin
     'falha nao apaga o destino');
   Verificar(Ler(IncludeTrailingPathDelimiter(Destino) + 'preservar.zip')[0] = 9,
     'destino antigo permanece');
+  Verificar(FileExists(Sentinela) and (Ler(Sentinela)[0] = 42),
+    'part alheio preservado');
+  DeleteFile(Sentinela);
 
   ApagarPasta(Base);
   Writeln('compactacao ok');
 end;
 
+{$IFDEF UNIX}
+procedure TesteSubstituicaoEntreVolumes;
+var
+  Base, Destino, Novo: string;
+  Dados: TBytes;
+begin
+  Base := IncludeTrailingPathDelimiter(GetTempDir) + 'devtools-zip-replace';
+  ApagarPasta(Base);
+  ForceDirectories(Base);
+  Destino := IncludeTrailingPathDelimiter(Base) + 'out.zip';
+  Novo := '/dev/shm/devtools-replace-new.zip';
+  Gravar(Destino, [9, 9, 9]);
+  Gravar(Novo, [1, 2, 3, 4]);
+  try
+    try
+      SubstituirArquivo(Novo, Destino);
+      Falhar('volumes diferentes deveriam falhar o rename');
+    except
+      on E: Exception do
+        Verificar(Pos('substituir', E.Message) > 0,
+          'mensagem substituicao: ' + E.Message);
+    end;
+    Dados := Ler(Destino);
+    Verificar((Length(Dados) = 3) and (Dados[0] = 9) and (Dados[1] = 9) and
+      (Dados[2] = 9), 'destino original preservado');
+    Verificar(FileExists(Novo) and (Ler(Novo)[0] = 1), 'novo zip preservado');
+    Verificar(not PastaTem(Base, '.bak'), 'bak nao ficou para tras');
+  finally
+    DeleteFile(Novo);
+    ApagarPasta(Base);
+  end;
+  Writeln('substituicao entre volumes ok');
+end;
+{$ENDIF}
+
 begin
   TesteCaminhoRelativo;
   TesteCompactacao;
+{$IFDEF UNIX}
+  TesteSubstituicaoEntreVolumes;
+{$ENDIF}
   Writeln('OK');
 end.

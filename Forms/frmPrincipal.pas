@@ -195,6 +195,11 @@ begin
     if PastaDialog.Execute then
     begin
       FPastaSelecionada := PastaDialog.FileName;
+      lblStatusArquivo.AutoSize := False;
+      lblStatusArquivo.ShowAccelChar := False;
+      lblStatusArquivo.EllipsisPosition := epPathEllipsis;
+      lblStatusArquivo.Anchors := [akLeft, akTop, akRight];
+      lblStatusArquivo.Width := TabComp.ClientWidth - lblStatusArquivo.Left - 8;
       lblStatusArquivo.Caption := FPastaSelecionada;
       lblStatusCompressao.Caption := 'Compressão não concluída!';
     end;
@@ -225,7 +230,7 @@ begin
     SaveDialog.Title := 'Salvar arquivo compactado';
     SaveDialog.Filter := 'Arquivo ZIP (*.zip)|*.zip';
     SaveDialog.DefaultExt := 'zip';
-    SaveDialog.Options := [ofOverwritePrompt];
+    SaveDialog.Options := SaveDialog.Options + [ofOverwritePrompt, ofExtensionDifferent];
     SaveDialog.InitialDir := ExtractFileDir(
       ExcludeTrailingPathDelimiter(FPastaSelecionada));
     SaveDialog.FileName := ExtractFileName(
@@ -233,12 +238,24 @@ begin
     if not SaveDialog.Execute then
       Exit;
 
+    lblStatusCompressao.Caption := 'Compactando...';
+    lblStatusCompressao.Update;
+    Screen.Cursor := crHourGlass;
     try
-      Qtd := uCompressao.CompactarPasta(FPastaSelecionada, SaveDialog.FileName);
+      try
+        Qtd := uCompressao.CompactarPasta(FPastaSelecionada, SaveDialog.FileName);
+      finally
+        Screen.Cursor := crDefault;
+      end;
+
       if Qtd = 0 then
       begin
         lblStatusCompressao.Caption := 'Compressão não concluída!';
-        ShowMessage('A pasta não contém arquivos para compactar.');
+        if FileExists(SaveDialog.FileName) then
+          ShowMessage('A pasta não contém arquivos para compactar. ' +
+            'O arquivo existente não foi alterado.')
+        else
+          ShowMessage('A pasta não contém arquivos para compactar.');
       end
       else if Qtd = 1 then
         lblStatusCompressao.Caption := '1 arquivo compactado.'
@@ -387,6 +404,12 @@ begin
 
   MainClient.ActivePageIndex := 0;
   HighlightActiveButton(Base64Button);
+
+  lblStatusArquivo.AutoSize := False;
+  lblStatusArquivo.ShowAccelChar := False;
+  lblStatusArquivo.EllipsisPosition := epPathEllipsis;
+  lblStatusArquivo.Anchors := [akLeft, akTop, akRight];
+  lblStatusArquivo.Width := TabComp.ClientWidth - lblStatusArquivo.Left - 8;
 end;
 
 {$R *.dfm}

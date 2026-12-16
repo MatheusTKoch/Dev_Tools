@@ -10,18 +10,26 @@ Não há outras branches, issues nem pull requests. O que está pela metade est�
 - **Hash:** MD5, SHA-1, SHA-256, SHA-384 e SHA-512 sobre o texto do memo.
 - **Navegação:** barra lateral com quatro botões e um `TPageControl` de abas ocultas.
 
-## O que ficou pela metade
+## Situação na main, antes da etapa 1
 
 | Peça | Onde | Situação |
 | --- | --- | --- |
 | Compactar arquivos | `TabComp`, `btnSelecionarArquivoClick`, `Button1` | Commit "Iniciando opcao de compressao de arquivos". `System.Zip` no `uses`, botão "Salvar Arquivo" sem `OnClick`, handler de seleção vazio. |
 | CRC32 | `radTypeHash` | O item existe. O botão antigo `btnCrc32Hash` só mudava o destaque e foi removido sem implementar o cálculo. |
-| Hash de arquivo | `btnFileHashClick` | Lê o arquivo para `Buffer` e não usa o buffer. O memo recebe o arquivo como texto (`LoadFromFile`), então binário não fecha com o hash do arquivo. |
+| Hash de arquivo | `btnFileHashClick` | Lê o arquivo para `Buffer` e não usa o buffer. O memo recebe o arquivo como texto (`LoadFromFile`), então binário não fecha com o hash do arquivo. Há um teto de 10 MB que a etapa 2 remove. |
 | SHA-512 duplicado | `btnGenerateHashClick` | O mesmo `if` aparece duas vezes. |
 | Aba Calculadora | `TabCalc` | Existe desde a primeira tela e só troca de página. Nenhum controle. |
 | README | `README.md` | Só o título. |
 | Units soltas | `frmPrincipal` | `IdNetworkCalculator`, `Vcl.CheckLst` e `Vcl.ControlList` estão no `uses` e não há componente correspondente no formulário. |
-| Skin | `DevTools.skincfg` | Aponta para DevExpress (WXICompact). O código não instancia skin. A biblioteca não está no repositório. |
+| Skin | `DevTools.skincfg` | Aponta para DevExpress (WXICompact). Fora de escopo: a biblioteca não está no repositório. |
+
+## Decisões
+
+- Calculadora da etapa 3: conversor de bases (binário, octal, decimal, hexadecimal). Sem calculadora de sub-rede.
+- Hash de arquivo: sem teto de 10 MB; leitura em blocos.
+- Compactação: só pasta. Sem lista de arquivos soltos.
+- Skin DevExpress: fora de escopo.
+- Não alterar os caminhos absolutos de saída do `.dproj` (`C:\Users\Matheus\Documents\Delphi\Dev_Tools\...`): são da máquina local.
 
 ## Etapa 1 — Compactação de pastas em ZIP
 
@@ -36,28 +44,32 @@ O botão da barra diz "Selecionar Pasta" e o outro "Salvar Arquivo". O fluxo fec
 5. Não seguir atalho (evita loop).
 6. Atualizar `lblStatusCompressao` e usar `ErrorTreatment` se a gravação falhar.
 7. Pasta vazia não cria zip e não apaga um zip que já exista.
-8. O zip é gerado em arquivo temporário e só substitui o destino no fim.
+8. O zip parcial nasce na pasta do destino, com nome aleatório. A troca é por um `.bak` único: destino → backup, parcial → destino, e o backup sai no sucesso. Um nome que a rotina não criou não é apagado.
 
 `Button1` passa a se chamar `btnSalvarArquivo`, no mesmo padrão dos outros botões (`btnSelecionarArquivo`, `btnEncodeBase64`).
 
 A rotina fica em `Units/uCompressao.pas`, no mesmo espírito de `uBase64`. No Delphi ela grava com `System.Zip`. O ramo `FPC` usa `Zipper` para o teste desta máquina, porque aqui não há compilador Delphi nem VCL. A tela continua VCL e não compila no Free Pascal.
 
-Verificação prevista: `tests/TestCompressao.lpr` (Free Pascal).
+`System.Zip` não grava ZIP64: no máximo 65.535 entradas e 4 GB. Isso entra no README.
 
-Fora desta etapa: selecionar arquivos soltos, escolher nível de compressão, barra de progresso.
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -FuUnits tests/TestCompressao.lpr
+```
 
 ## Etapa 2 — Hash de ponta a ponta
 
 - Calcular CRC32 (o item já está no grupo).
-- Hashear arquivo pelos bytes, e não pelo texto carregado no memo. O limite de 10 MB precisa de decisão (ver perguntas).
+- Hashear arquivo pelos bytes, em blocos, sem carregar o arquivo inteiro e sem o teto de 10 MB.
 - Remover o `if` de SHA-512 duplicado.
 - Avisar quando nenhum algoritmo estiver marcado.
 - Corrigir `HighlightActiveButton(btnFileHash)`: esse botão não está na barra, e a rotina apaga o destaque do botão Hash.
 - Usar `ErrorTreatment` na leitura do arquivo.
 
-## Etapa 3 — Aba Calculadora
+## Etapa 3 — Conversor de bases
 
-Preencher `TabCalc`, hoje vazia. Proposta padrão, se não houver outro direcionamento: conversor de bases (binário, octal, decimal, hexadecimal), que combina com as ferramentas de conversão já existentes.
+Preencher `TabCalc` com conversor binário, octal, decimal e hexadecimal.
 
 ## Etapa 4 — Base64 além do texto
 
@@ -66,12 +78,10 @@ Preencher `TabCalc`, hoje vazia. Proposta padrão, se não houver outro direcion
 - Tirar o `ShowMessage` de dentro de `uBase64` e tratar o erro no formulário com `ErrorTreatment`.
 - Manter o fluxo atual dos memos (entrada → saída no Encode, saída → entrada no Decode).
 
-## Etapa 5 — README e acabamento
+## Etapa 5 — Título e uses
 
-- README em pt-BR: para que serve o programa e o que cada botão faz.
 - Preencher `Application.Title` (hoje fica vazio).
-- Remover do `uses` só o que a etapa 3 não for usar.
-- Não alterar os caminhos absolutos de saída do `.dproj` (`C:\Users\Matheus\Documents\Delphi\Dev_Tools\...`) sem combinar: são da máquina local.
+- Remover do `uses` o que nenhuma etapa anterior passou a usar (`IdNetworkCalculator`, `Vcl.CheckLst`, `Vcl.ControlList` e o que mais seguir sem referência).
 
 ## Etapa 6 — Utilitários de texto
 
@@ -82,9 +92,30 @@ Uma página nova na mesma barra, sem rede:
 - Unix timestamp para data/hora local e o inverso.
 - JSON indentado e compacto (`System.JSON`).
 
-## Perguntas em aberto
+## Etapa 7 — Extrair ZIP
 
-1. A aba Calculadora deve ser conversor de bases ou calculadora de sub-rede? `IdNetworkCalculator` está no `uses` desde o commit de 01/05/2025, mas nunca houve componente na tela. Pode ser resíduo do IDE.
-2. O hash de arquivo deve manter o teto de 10 MB ou passar a ler em bloco, sem carregar o arquivo inteiro?
-3. Além da pasta, a compactação precisa aceitar uma lista de arquivos soltos?
-4. O `DevTools.skincfg` (DevExpress) entra em alguma etapa? Sem os pacotes no repositório, a etapa não compila.
+Na página de compressão, extrair um ZIP com `TZipFile.ExtractAll`. A compactação continua só de pasta.
+
+## Etapa 8 — HMAC-SHA256
+
+Na página de hash, HMAC-SHA256 (texto e, se couber no mesmo fluxo, arquivo em blocos).
+
+## Etapa 9 — Gerador de senha e token
+
+Gerar senha ou token com tamanho escolhido, na página de utilitários ou numa seção própria da mesma barra.
+
+## Etapa 10 — Visualizador de JWT
+
+Depois do Base64url da etapa 4: mostrar header e payload decodificados, sem validar assinatura.
+
+## Etapa 11 — Texto: finais de linha, contagem e diff
+
+Na página da etapa 6:
+
+- Converter finais de linha.
+- Contar caracteres e linhas.
+- Diff entre dois memos.
+
+## Etapa 12 — README
+
+README em pt-BR: para que serve o programa e o que cada botão faz. Incluir o limite do `System.Zip` sem ZIP64 (65.535 entradas e 4 GB).

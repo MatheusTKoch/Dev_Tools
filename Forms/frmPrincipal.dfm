@@ -343,9 +343,13 @@ object Form1: TForm1
       object lblStatusArquivo: TLabel
         Left = 192
         Top = 84
-        Width = 159
+        Width = 231
         Height = 15
+        Anchors = [akLeft, akTop, akRight]
+        AutoSize = False
         Caption = 'Nenhuma pasta selecionada!'
+        EllipsisPosition = epPathEllipsis
+        ShowAccelChar = False
       end
       object lblStatusCompressao: TLabel
         Left = 192
