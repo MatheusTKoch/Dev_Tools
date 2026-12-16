@@ -104,8 +104,11 @@ fpc -Mdelphi -FuUnits tests/TestBase64.lpr
 
 ## Etapa 5 — Título e uses
 
-- Preencher `Application.Title` (hoje fica vazio).
-- Remover do `uses` o que nenhuma etapa anterior passou a usar (`IdNetworkCalculator`, `Vcl.CheckLst`, `Vcl.ControlList` e o que mais seguir sem referência).
+**Status:** implementada nesta branch, aguardando revisão.
+
+- `Application.Title` passa a ser `DevTools`, igual à legenda da janela.
+- Saíram do `uses` de `frmPrincipal` as units sem tipo no código nem no `.dfm`: `Winapi.Windows`, `Winapi.Messages`, `System.Variants`, `System.Classes`, `System.NetEncoding`, `Vcl.Menus`, `IdBaseComponent`, `IdNetworkCalculator`, `Vcl.CheckLst` e `Vcl.ControlList`.
+- Ficaram as units dos controles do formulário e do código: `System.SysUtils`, `Vcl.Graphics`, `Vcl.Controls`, `Vcl.Forms`, `Vcl.Dialogs`, `Vcl.ExtCtrls`, `Vcl.ComCtrls`, `Vcl.StdCtrls` e as units do projeto.
 
 ## Etapa 6 — Utilitários de texto
 
