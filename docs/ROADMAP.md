@@ -33,7 +33,7 @@ Não há outras branches, issues nem pull requests. O que está pela metade est�
 
 ## Etapa 1 — Compactação de pastas em ZIP
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 O botão da barra diz "Selecionar Pasta" e o outro "Salvar Arquivo". O fluxo fecha assim:
 
@@ -60,7 +60,7 @@ fpc -Mdelphi -FuUnits tests/TestCompressao.lpr
 
 ## Etapa 2 — Hash de ponta a ponta
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 - Calcular CRC32 (o item já está no grupo).
 - Hashear arquivo pelos bytes, em blocos, sem carregar o arquivo inteiro e sem o teto de 10 MB.
@@ -77,7 +77,7 @@ fpc -Mdelphi -FuUnits tests/TestHash.lpr
 
 ## Etapa 3 — Conversor de bases
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 Preencher `TabCalc` com conversor binário, octal, decimal e hexadecimal. O valor é sem sinal, de 0 a 2^64-1. Prefixo `0b`, `0o` ou `0x` só vale na base correspondente. Um zero à esquerda não muda a base.
 
@@ -89,7 +89,7 @@ fpc -Mdelphi -FuUnits tests/TestBaseNumerica.lpr
 
 ## Etapa 4 — Base64 além do texto
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 - Codificar e decodificar arquivo.
 - Base64url, para token e query string. A codificação URL não grava `=`. Arquivo acima de 32 MB não entra no memo.
@@ -104,7 +104,7 @@ fpc -Mdelphi -FuUnits tests/TestBase64.lpr
 
 ## Etapa 5 — Título e uses
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 - `Application.Title` passa a ser `DevTools`, igual à legenda da janela.
 - Saíram do `uses` de `frmPrincipal` as units sem tipo no código nem no `.dfm`: `Winapi.Windows`, `Winapi.Messages`, `System.Variants`, `System.Classes`, `System.NetEncoding`, `Vcl.Menus`, `IdBaseComponent`, `IdNetworkCalculator`, `Vcl.CheckLst` e `Vcl.ControlList`.
@@ -112,7 +112,7 @@ fpc -Mdelphi -FuUnits tests/TestBase64.lpr
 
 ## Etapa 6 — Utilitários de texto
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 Uma página nova na mesma barra, sem rede. A data Unix é sempre UTC.
 
@@ -129,7 +129,7 @@ fpc -Mdelphi -FuUnits tests/TestTexto.lpr
 
 ## Etapa 7 — Extrair ZIP
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 Na página de compressão, escolher um ZIP e uma pasta de destino. A extração usa `System.Zip` no Delphi. Entrada com `..`, caminho absoluto ou letra de unidade é recusada antes de gravar qualquer arquivo. A caixa "Substituir arquivos existentes" vem desmarcada: se um arquivo já existe, a extração para e não grava nada. O rótulo mostra quantos arquivos saíram.
 
@@ -141,7 +141,7 @@ fpc -Mdelphi -FuUnits tests/TestExtrair.lpr
 
 ## Etapa 8 — HMAC-SHA256
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 Na página de hash. Mensagem e chave são texto em UTF-8. A chave pode ser hexadecimal. A saída é hex minúsculo ou Base64. No Delphi, `THashSHA2.GetHMACAsBytes` com `SHA256`. O teste usa os vetores do RFC 4231, inclusive chave maior que o bloco, mensagem vazia e o caso 7.
 
@@ -153,7 +153,7 @@ fpc -Mdelphi -Cior -FuUnits tests/TestHmac.lpr
 
 ## Etapa 9 — Gerador de senha e token
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 Botão **Senha** na barra. O tamanho é a quantidade de caracteres da senha, ou de bytes do token. A senha usa maiúsculas, minúsculas, dígitos e símbolos, com opção de tirar `0`, `O`, `o`, `1`, `l` e `I`. Cada classe marcada entra pelo menos uma vez. O índice até 256 sai de um byte; acima disso, de dois bytes (0..65535). Nos dois casos o resto da divisão é descartado, para não enviesar. O token é hex minúsculo ou Base64url, sem `=`. No Delphi os bytes vêm de `BCryptGenRandom`. No teste, de `/dev/urandom`.
 
@@ -165,7 +165,7 @@ fpc -Mdelphi -Cior -FuUnits tests/TestSenha.lpr
 
 ## Etapa 10 — Visualizador de JWT
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 Botão **JWT** na barra. Cola o token (aceita espaços e o prefixo `Bearer`), separa as 3 partes e decodifica cabeçalho e payload em Base64url, com ou sem `=`. Mostra o JSON indentado, `alg` e `typ`. `exp`, `iat` e `nbf` viram data UTC; `exp` diz se já passou em relação ao UTC de agora. `alg: none` com assinatura vazia é aceito. JWE (5 partes) é recusado. A página deixa claro que a assinatura **não** é verificada. `TextoDeUnix` recusa um instante fora de ±6×10^16 segundos (em milissegundos o limite é o mesmo instante), e o JWT repete isso com o nome do campo (`exp`, `iat` ou `nbf`).
 
@@ -177,7 +177,7 @@ fpc -Mdelphi -Cior -FuUnits tests/TestJwt.lpr
 
 ## Etapa 11 — Texto: finais de linha, contagem e diff
 
-**Status:** implementada nesta branch, aguardando revisão.
+**Status:** implementada.
 
 Botão **Linhas** na barra, página própria com a altura de 640. **Abrir arquivo** lê os bytes crus (o memo do VCL trocaria o final) e diz se é LF, CR, CRLF, misto ou sem quebra. **Converter** troca para o final escolhido e **Salvar** grava esses bytes. **Contar** mostra caracteres (pontos de código), palavras, linhas e bytes UTF-8. O diff é por LCS, linha a linha, com opção de ignorar espaço no fim e maiúsculas. Acima de 400000 células (linhas da esquerda vezes as da direita) a conta é recusada para a tela não travar.
 
@@ -189,7 +189,9 @@ fpc -Mdelphi -Cior -FuUnits tests/TestLinhas.lpr
 
 ## Etapa 12 — README
 
-README em pt-BR: para que serve o programa e o que cada botão faz. Incluir o limite do `System.Zip` sem ZIP64 (65.535 entradas e 4 GB).
+**Status:** concluída.
+
+O guia do programa está em [README.md](../README.md): o que cada página faz, como compilar no Delphi 12, os dez testes em Free Pascal e os limites conhecidos (ZIP sem ZIP64, diff, senha e timestamp).
 
 ## Backlog
 
