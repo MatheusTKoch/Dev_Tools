@@ -69,6 +69,12 @@ fpc -Mdelphi -FuUnits tests/TestCompressao.lpr
 - Corrigir `HighlightActiveButton(btnFileHash)`: esse botão não está na barra, e a rotina apaga o destaque do botão Hash.
 - Usar `ErrorTreatment` na leitura do arquivo.
 
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -FuUnits tests/TestHash.lpr
+```
+
 ## Etapa 3 — Conversor de bases
 
 Preencher `TabCalc` com conversor binário, octal, decimal e hexadecimal.

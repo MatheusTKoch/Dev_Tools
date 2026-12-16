@@ -281,7 +281,12 @@ begin
         ShowMessage('Selecione um arquivo.');
         Exit;
       end;
-      memoTextOutputHash.Text := uHash.HashArquivo(FArquivoHash, Algoritmo);
+      Screen.Cursor := crHourGlass;
+      try
+        memoTextOutputHash.Text := uHash.HashArquivo(FArquivoHash, Algoritmo);
+      finally
+        Screen.Cursor := crDefault;
+      end;
     end
     else
       memoTextOutputHash.Text := uHash.HashTexto(memoTextInputHash.Text, Algoritmo);
@@ -301,7 +306,10 @@ end;
 procedure TForm1.btnTextHashClick(Sender: TObject);
 begin
   if FModoArquivoHash then
+  begin
     memoTextInputHash.Text := '';
+    memoTextOutputHash.Text := '';
+  end;
   FModoArquivoHash := False;
   FArquivoHash := '';
   memoTextInputHash.ReadOnly := False;

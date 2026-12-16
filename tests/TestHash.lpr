@@ -92,17 +92,17 @@ var
   i: Integer;
 begin
   Verificar(HashTexto('', 'CRC32') = '00000000', 'crc vazio');
-  Verificar(HashTexto('123456789', 'CRC32') = 'CBF43926', 'crc 123456789');
-  Verificar(HashTexto('abc', 'CRC32') = '352441C2', 'crc abc');
-  Verificar(HashTexto('', 'MD5') = 'D41D8CD98F00B204E9800998ECF8427E', 'md5 vazio');
-  Verificar(HashTexto('abc', 'MD5') = '900150983CD24FB0D6963F7D28E17F72', 'md5 abc');
-  Verificar(HashTexto('abc', 'SHA-1') = 'A9993E364706816ABA3E25717850C26C9CD0D89D', 'sha1 abc');
+  Verificar(HashTexto('123456789', 'CRC32') = 'cbf43926', 'crc 123456789');
+  Verificar(HashTexto('abc', 'CRC32') = '352441c2', 'crc abc');
+  Verificar(HashTexto('', 'MD5') = 'd41d8cd98f00b204e9800998ecf8427e', 'md5 vazio');
+  Verificar(HashTexto('abc', 'MD5') = '900150983cd24fb0d6963f7d28e17f72', 'md5 abc');
+  Verificar(HashTexto('abc', 'SHA-1') = 'a9993e364706816aba3e25717850c26c9cd0d89d', 'sha1 abc');
 
   SetLength(Texto, 70000);
   for i := 1 to 70000 do
     Texto[i] := 'A';
-  Verificar(HashTexto(Texto, 'CRC32') = 'ABC586B8', 'crc 70000 A');
-  Verificar(HashTexto(Texto, 'MD5') = '757BF89552CE59B233AB47797FE563E9', 'md5 70000 A');
+  Verificar(HashTexto(Texto, 'CRC32') = 'abc586b8', 'crc 70000 A');
+  Verificar(HashTexto(Texto, 'MD5') = '757bf89552ce59b233ab47797fe563e9', 'md5 70000 A');
   Writeln('vetores ok');
 end;
 
@@ -120,12 +120,12 @@ begin
   GravarPadrao(Padrao, 70000);
 
   Verificar(HashArquivo(Vazio, 'CRC32') = '00000000', 'crc arquivo vazio');
-  Verificar(HashArquivo(Vazio, 'MD5') = 'D41D8CD98F00B204E9800998ECF8427E', 'md5 arquivo vazio');
-  Verificar(HashArquivo(Letras, 'CRC32') = 'ABC586B8', 'crc arquivo em blocos');
-  Verificar(HashArquivo(Letras, 'MD5') = UpperCase(MD5Print(MD5File(Letras))),
+  Verificar(HashArquivo(Vazio, 'MD5') = 'd41d8cd98f00b204e9800998ecf8427e', 'md5 arquivo vazio');
+  Verificar(HashArquivo(Letras, 'CRC32') = 'abc586b8', 'crc arquivo em blocos');
+  Verificar(HashArquivo(Letras, 'MD5') = MD5Print(MD5File(Letras)),
     'md5 arquivo contra md5.pp');
-  Verificar(HashArquivo(Padrao, 'CRC32') = '634F3D0D', 'crc padrao binario');
-  Verificar(HashArquivo(Padrao, 'SHA-1') = UpperCase(SHA1Print(SHA1File(Padrao))),
+  Verificar(HashArquivo(Padrao, 'CRC32') = '634f3d0d', 'crc padrao binario');
+  Verificar(HashArquivo(Padrao, 'SHA-1') = SHA1Print(SHA1File(Padrao)),
     'sha1 arquivo contra sha1.pp');
   Verificar(HashArquivo(Letras, 'SHA-1') = HashTexto(StringOfChar('A', 70000), 'SHA-1'),
     'sha1 arquivo igual ao texto');

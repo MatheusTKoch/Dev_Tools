@@ -61,7 +61,7 @@ end;
 
 function BytesParaHex(const Dados: array of Byte): string;
 const
-  Digitos = '0123456789ABCDEF';
+  Digitos = '0123456789abcdef';
 var
   i: Integer;
 begin
@@ -148,7 +148,7 @@ begin
   until Lidos = 0;
 
   if Algoritmo = 'CRC32' then
-    Result := IntToHex(CRC xor Cardinal($FFFFFFFF), 8)
+    Result := LowerCase(IntToHex(UInt32(CRC xor Cardinal($FFFFFFFF))))
   else if Algoritmo = 'MD5' then
 {$IFDEF FPC}
   begin
