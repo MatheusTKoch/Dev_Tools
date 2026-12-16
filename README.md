@@ -43,7 +43,7 @@ No Delphi a leitura do ZIP é `System.Zip`.
 
 Gera senha ou token. O tamanho é a quantidade de caracteres da senha, ou de bytes do token.
 
-As caixas **Maiúsculas (A-Z)**, **Minúsculas (a-z)**, **Dígitos (0-9)** e **Símbolos** escolhem o alfabeto. **Excluir ambíguos (0, O, 1, l, I)** tira esses caracteres. Cada classe marcada entra pelo menos uma vez. O índice até 256 sai de um byte; acima disso, de dois bytes. O resto da divisão é descartado, para cada posição ter a mesma chance.
+As caixas **Maiúsculas (A-Z)**, **Minúsculas (a-z)**, **Dígitos (0-9)** e **Símbolos** escolhem o alfabeto. **Excluir ambíguos (0, O, 1, l, I)** tira esses caracteres e também o `o` minúsculo. Cada classe marcada entra pelo menos uma vez. O índice até 256 sai de um byte; acima disso, de dois bytes. O resto da divisão é descartado, para cada posição ter a mesma chance.
 
 Os modos **Token hex** e **Token Base64url** geram hex minúsculo ou Base64url, sem `=`. **Copiar** seleciona o resultado e manda para a área de transferência.
 
