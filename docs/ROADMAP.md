@@ -112,12 +112,20 @@ fpc -Mdelphi -FuUnits tests/TestBase64.lpr
 
 ## Etapa 6 — Utilitários de texto
 
-Uma página nova na mesma barra, sem rede:
+**Status:** implementada nesta branch, aguardando revisão.
 
-- URL encode e decode.
-- Gerar UUID.
-- Unix timestamp para data/hora local e o inverso.
-- JSON indentado e compacto (`System.JSON`).
+Uma página nova na mesma barra, sem rede. A data Unix é sempre UTC.
+
+- URL encode e decode. A ida segue o RFC 3986 (espaço vira `%20`). A volta aceita `%20` e `+`.
+- Gerar UUID versão 4.
+- Unix timestamp em segundos ou milissegundos, inclusive negativos, de e para `yyyy-mm-dd hh:nn:ss` UTC.
+- JSON indentado e compacto (`System.JSON` no Delphi, `fpjson` no teste).
+
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -FuUnits tests/TestTexto.lpr
+```
 
 ## Etapa 7 — Extrair ZIP
 

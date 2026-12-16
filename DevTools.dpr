@@ -6,7 +6,8 @@ uses
   uBase64 in 'Units\uBase64.pas',
   uCompressao in 'Units\uCompressao.pas',
   uHash in 'Units\uHash.pas',
-  uBaseNumerica in 'Units\uBaseNumerica.pas';
+  uBaseNumerica in 'Units\uBaseNumerica.pas',
+  uTexto in 'Units\uTexto.pas';
 
 {$R *.res}
 

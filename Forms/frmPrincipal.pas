@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
   Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.StdCtrls, uBase64, uCompressao, uHash,
-  uBaseNumerica;
+  uBaseNumerica, uTexto;
 
 type
   TForm1 = class(TForm)
@@ -15,10 +15,12 @@ type
     CalcButton: TButton;
     HashButton: TButton;
     CompButton: TButton;
+    TextoButton: TButton;
     TabBase64: TTabSheet;
     TabCalc: TTabSheet;
     TabHash: TTabSheet;
     TabComp: TTabSheet;
+    TabTexto: TTabSheet;
     lblTitleBase64: TLabel;
     lblInputBase64: TLabel;
     lblOutputBase64: TLabel;
@@ -63,6 +65,26 @@ type
     edtDecBase: TEdit;
     lblHexBase: TLabel;
     edtHexBase: TEdit;
+    lblTitleTexto: TLabel;
+    lblUrlTexto: TLabel;
+    edtUrlEntrada: TEdit;
+    btnUrlEncode: TButton;
+    btnUrlDecode: TButton;
+    edtUrlSaida: TEdit;
+    lblUuidTexto: TLabel;
+    btnUuidTexto: TButton;
+    edtUuidTexto: TEdit;
+    lblUnixTexto: TLabel;
+    radUnixTexto: TRadioGroup;
+    edtUnixTexto: TEdit;
+    btnUnixParaData: TButton;
+    edtDataUtc: TEdit;
+    btnDataParaUnix: TButton;
+    lblJsonTexto: TLabel;
+    memoJsonEntrada: TMemo;
+    btnJsonIndentar: TButton;
+    btnJsonCompactar: TButton;
+    memoJsonSaida: TMemo;
     procedure FormCreate(Sender: TObject);
     procedure HighlightActiveButton(Button: TButton);
     procedure DestacarModoHash(Botao: TButton);
@@ -86,6 +108,14 @@ type
     procedure btnDecodeBase64Click(Sender: TObject);
     procedure btnConverterBaseClick(Sender: TObject);
     procedure btnLimparBaseClick(Sender: TObject);
+    procedure TextoButtonClick(Sender: TObject);
+    procedure btnUrlEncodeClick(Sender: TObject);
+    procedure btnUrlDecodeClick(Sender: TObject);
+    procedure btnUuidTextoClick(Sender: TObject);
+    procedure btnUnixParaDataClick(Sender: TObject);
+    procedure btnDataParaUnixClick(Sender: TObject);
+    procedure btnJsonIndentarClick(Sender: TObject);
+    procedure btnJsonCompactarClick(Sender: TObject);
 
   private
     FPastaSelecionada: string;
@@ -111,7 +141,7 @@ var
   AllButtons: array of TButton;
   i: Integer;
 begin
-  AllButtons := [Base64Button, CalcButton, HashButton, CompButton];
+  AllButtons := [Base64Button, CalcButton, HashButton, CompButton, TextoButton];
 
   for i := 0 to Length(AllButtons) - 1 do
   begin
@@ -476,6 +506,116 @@ begin
   HighlightActiveButton(CompButton);
 end;
 
+procedure TForm1.TextoButtonClick(Sender: TObject);
+begin
+  MainClient.ActivePage := TabTexto;
+  HighlightActiveButton(TextoButton);
+end;
+
+procedure TForm1.btnUrlEncodeClick(Sender: TObject);
+begin
+  try
+    edtUrlSaida.Text := uTexto.CodificarUrl(edtUrlEntrada.Text);
+  except
+    on E: Exception do
+    begin
+      edtUrlSaida.Text := '';
+      ErrorTreatment('codificação de URL', E);
+    end;
+  end;
+end;
+
+procedure TForm1.btnUrlDecodeClick(Sender: TObject);
+begin
+  try
+    edtUrlSaida.Text := uTexto.DecodificarUrl(edtUrlEntrada.Text);
+  except
+    on E: Exception do
+    begin
+      edtUrlSaida.Text := '';
+      ErrorTreatment('decodificação de URL', E);
+    end;
+  end;
+end;
+
+procedure TForm1.btnUuidTextoClick(Sender: TObject);
+begin
+  try
+    edtUuidTexto.Text := uTexto.NovoUUID;
+  except
+    on E: Exception do
+      ErrorTreatment('geração do UUID', E);
+  end;
+end;
+
+function MilissegundosUnix(Formulario: TForm1): Boolean;
+begin
+  Result := Formulario.radUnixTexto.ItemIndex = 1;
+end;
+
+procedure TForm1.btnUnixParaDataClick(Sender: TObject);
+var
+  Valor: Int64;
+begin
+  if radUnixTexto.ItemIndex < 0 then
+  begin
+    ShowMessage('Selecione segundos ou milissegundos.');
+    Exit;
+  end;
+  try
+    Valor := StrToInt64(Trim(edtUnixTexto.Text));
+    edtDataUtc.Text := uTexto.TextoDeUnix(Valor, MilissegundosUnix(Self));
+  except
+    on E: Exception do
+    begin
+      edtDataUtc.Text := '';
+      ErrorTreatment('conversão do timestamp', E);
+    end;
+  end;
+end;
+
+procedure TForm1.btnDataParaUnixClick(Sender: TObject);
+begin
+  if radUnixTexto.ItemIndex < 0 then
+  begin
+    ShowMessage('Selecione segundos ou milissegundos.');
+    Exit;
+  end;
+  try
+    edtUnixTexto.Text := IntToStr(uTexto.UnixDeTexto(edtDataUtc.Text,
+      MilissegundosUnix(Self)));
+  except
+    on E: Exception do
+      ErrorTreatment('conversão da data UTC', E);
+  end;
+end;
+
+procedure TForm1.btnJsonIndentarClick(Sender: TObject);
+begin
+  try
+    memoJsonSaida.Text := uTexto.JsonReformatar(memoJsonEntrada.Text, True);
+  except
+    on E: Exception do
+    begin
+      memoJsonSaida.Text := '';
+      ErrorTreatment('formatação do JSON', E);
+    end;
+  end;
+end;
+
+procedure TForm1.btnJsonCompactarClick(Sender: TObject);
+begin
+  try
+    memoJsonSaida.Text := uTexto.JsonReformatar(memoJsonEntrada.Text, False);
+  except
+    on E: Exception do
+    begin
+      memoJsonSaida.Text := '';
+      ErrorTreatment('formatação do JSON', E);
+    end;
+  end;
+end;
+
 procedure TForm1.HashButtonClick(Sender: TObject);
 begin
   MainClient.ActivePage := TabHash;
@@ -524,6 +664,13 @@ begin
   CompButton.Margins.Top := 5;
   CompButton.Margins.Left := 5;
   CompButton.Margins.Right := 5;
+
+  TextoButton.Align := alTop;
+  TextoButton.Height := 40;
+  TextoButton.AlignWithMargins := true;
+  TextoButton.Margins.Top := 5;
+  TextoButton.Margins.Left := 5;
+  TextoButton.Margins.Right := 5;
 
   MainClient.ActivePageIndex := 0;
   HighlightActiveButton(Base64Button);
