@@ -165,7 +165,15 @@ fpc -Mdelphi -Cior -FuUnits tests/TestSenha.lpr
 
 ## Etapa 10 — Visualizador de JWT
 
-Depois do Base64url da etapa 4: mostrar header e payload decodificados, sem validar assinatura.
+**Status:** implementada nesta branch, aguardando revisão.
+
+Botão **JWT** na barra. Cola o token (aceita espaços e o prefixo `Bearer`), separa as 3 partes e decodifica cabeçalho e payload em Base64url, com ou sem `=`. Mostra o JSON indentado, `alg` e `typ`. `exp`, `iat` e `nbf` viram data UTC; `exp` diz se já passou em relação ao UTC de agora. `alg: none` com assinatura vazia é aceito. JWE (5 partes) é recusado. A página deixa claro que a assinatura **não** é verificada.
+
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -Cior -FuUnits tests/TestJwt.lpr
+```
 
 ## Etapa 11 — Texto: finais de linha, contagem e diff
 

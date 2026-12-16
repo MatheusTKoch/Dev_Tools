@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
   Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.StdCtrls, uBase64, uCompressao, uHash,
-  uBaseNumerica, uTexto, uSenha;
+  uBaseNumerica, uTexto, uSenha, uJwt;
 
 type
   TForm1 = class(TForm)
@@ -17,12 +17,14 @@ type
     CompButton: TButton;
     TextoButton: TButton;
     SenhaButton: TButton;
+    JwtButton: TButton;
     TabBase64: TTabSheet;
     TabCalc: TTabSheet;
     TabHash: TTabSheet;
     TabComp: TTabSheet;
     TabTexto: TTabSheet;
     TabSenha: TTabSheet;
+    TabJwt: TTabSheet;
     lblTitleBase64: TLabel;
     lblInputBase64: TLabel;
     lblOutputBase64: TLabel;
@@ -118,6 +120,20 @@ type
     btnCopiarSenha: TButton;
     lblSenhaSaida: TLabel;
     edtSenhaSaida: TEdit;
+    lblTitleJwt: TLabel;
+    lblJwtAviso: TLabel;
+    lblJwtToken: TLabel;
+    memoJwtEntrada: TMemo;
+    btnLerJwt: TButton;
+    lblJwtAlg: TLabel;
+    lblJwtTyp: TLabel;
+    lblJwtExp: TLabel;
+    lblJwtIat: TLabel;
+    lblJwtNbf: TLabel;
+    lblJwtCab: TLabel;
+    memoJwtCab: TMemo;
+    lblJwtPay: TLabel;
+    memoJwtPay: TMemo;
     procedure FormCreate(Sender: TObject);
     procedure HighlightActiveButton(Button: TButton);
     procedure DestacarModoHash(Botao: TButton);
@@ -156,6 +172,9 @@ type
     procedure SenhaButtonClick(Sender: TObject);
     procedure btnGerarSenhaClick(Sender: TObject);
     procedure btnCopiarSenhaClick(Sender: TObject);
+    procedure JwtButtonClick(Sender: TObject);
+    procedure btnLerJwtClick(Sender: TObject);
+    procedure LimparJwt;
 
   private
     FPastaSelecionada: string;
@@ -184,7 +203,7 @@ var
   i: Integer;
 begin
   AllButtons := [Base64Button, CalcButton, HashButton, CompButton, TextoButton,
-    SenhaButton];
+    SenhaButton, JwtButton];
 
   for i := 0 to Length(AllButtons) - 1 do
   begin
@@ -693,6 +712,63 @@ begin
   edtSenhaSaida.CopyToClipboard;
 end;
 
+procedure TForm1.JwtButtonClick(Sender: TObject);
+begin
+  MainClient.ActivePage := TabJwt;
+  HighlightActiveButton(JwtButton);
+end;
+
+procedure TForm1.LimparJwt;
+begin
+  lblJwtAlg.Caption := 'alg:';
+  lblJwtTyp.Caption := 'typ:';
+  lblJwtExp.Caption := 'exp:';
+  lblJwtIat.Caption := 'iat:';
+  lblJwtNbf.Caption := 'nbf:';
+  memoJwtCab.Text := '';
+  memoJwtPay.Text := '';
+end;
+
+function LinhaTempo(const Nome: string; const Campo: TCampoTempo; MostrarValidade: Boolean;
+  Expirado: Boolean): string;
+begin
+  if not Campo.Presente then
+    Exit(Nome + ': (ausente)');
+  Result := Nome + ': ' + Campo.TextoUtc + ' UTC';
+  if MostrarValidade then
+  begin
+    if Expirado then
+      Result := Result + ' (expirado)'
+    else
+      Result := Result + ' (válido)';
+  end;
+end;
+
+procedure TForm1.btnLerJwtClick(Sender: TObject);
+var
+  J: TJwtLido;
+begin
+  try
+    J := uJwt.LerJwt(memoJwtEntrada.Text, uJwt.AgoraUnixUtc);
+    lblJwtAlg.Caption := 'alg: ' + J.Alg;
+    if J.Typ = '' then
+      lblJwtTyp.Caption := 'typ: (ausente)'
+    else
+      lblJwtTyp.Caption := 'typ: ' + J.Typ;
+    lblJwtExp.Caption := LinhaTempo('exp', J.Exp, True, J.Expirado);
+    lblJwtIat.Caption := LinhaTempo('iat', J.Iat, False, False);
+    lblJwtNbf.Caption := LinhaTempo('nbf', J.Nbf, False, False);
+    memoJwtCab.Text := J.Cabecalho;
+    memoJwtPay.Text := J.Payload;
+  except
+    on E: Exception do
+    begin
+      LimparJwt;
+      ErrorTreatment('leitura do JWT', E);
+    end;
+  end;
+end;
+
 procedure TForm1.btnUrlEncodeClick(Sender: TObject);
 begin
   try
@@ -862,6 +938,13 @@ begin
   SenhaButton.Margins.Top := 5;
   SenhaButton.Margins.Left := 5;
   SenhaButton.Margins.Right := 5;
+
+  JwtButton.Align := alTop;
+  JwtButton.Height := 40;
+  JwtButton.AlignWithMargins := true;
+  JwtButton.Margins.Top := 5;
+  JwtButton.Margins.Left := 5;
+  JwtButton.Margins.Right := 5;
 
   MainClient.ActivePageIndex := 0;
   HighlightActiveButton(Base64Button);
