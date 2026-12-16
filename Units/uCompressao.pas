@@ -395,6 +395,8 @@ begin
       if DirectoryExists(Acum) and EhReparsePoint(Acum) then
         RecusarCaminho;
     end;
+    if EhReparsePoint(Alvo) then
+      RecusarCaminho;
   finally
     Partes.Free;
   end;
