@@ -343,16 +343,20 @@ object Form1: TForm1
       object lblStatusArquivo: TLabel
         Left = 192
         Top = 84
-        Width = 159
+        Width = 231
         Height = 15
-        Caption = 'Nenhum arquivo selecionado!'
+        Anchors = [akLeft, akTop, akRight]
+        AutoSize = False
+        Caption = 'Nenhuma pasta selecionada!'
+        EllipsisPosition = epPathEllipsis
+        ShowAccelChar = False
       end
       object lblStatusCompressao: TLabel
         Left = 192
         Top = 188
         Width = 147
         Height = 15
-        Caption = 'Compress'#227'o n'#227'o concluida!'
+        Caption = 'Compress'#227'o n'#227'o conclu'#237'da!'
       end
       object btnSelecionarArquivo: TButton
         Left = 64
@@ -363,13 +367,14 @@ object Form1: TForm1
         TabOrder = 0
         OnClick = btnSelecionarArquivoClick
       end
-      object Button1: TButton
+      object btnSalvarArquivo: TButton
         Left = 64
         Top = 184
         Width = 110
         Height = 25
         Caption = 'Salvar Arquivo'
         TabOrder = 1
+        OnClick = btnSalvarArquivoClick
       end
     end
   end

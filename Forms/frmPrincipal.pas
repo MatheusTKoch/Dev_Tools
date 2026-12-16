@@ -1,13 +1,13 @@
-unit frmPrincipal;
+﻿unit frmPrincipal;
 
 interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.Hash, System.SysUtils,
-  System.Variants, System.Classes, System.NetEncoding, System.Zip, Vcl.Graphics,
+  System.Variants, System.Classes, System.NetEncoding, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Menus, Vcl.ExtCtrls, Vcl.ComCtrls,
   Vcl.StdCtrls, IdBaseComponent, IdNetworkCalculator, Vcl.CheckLst,
-  Vcl.ControlList, uBase64;
+  Vcl.ControlList, uBase64, uCompressao;
 
 type
   TForm1 = class(TForm)
@@ -46,7 +46,7 @@ type
     lblCompArquivos: TLabel;
     btnSelecionarArquivo: TButton;
     lblStatusArquivo: TLabel;
-    Button1: TButton;
+    btnSalvarArquivo: TButton;
     lblStatusCompressao: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure HighlightActiveButton(Button: TButton);
@@ -64,10 +64,11 @@ type
     procedure btnTextHashClick(Sender: TObject);
     procedure btnGenerateHashClick(Sender: TObject);
     procedure btnSelecionarArquivoClick(Sender: TObject);
+    procedure btnSalvarArquivoClick(Sender: TObject);
     procedure btnDecodeBase64Click(Sender: TObject);
 
   private
-    { Private declarations }
+    FPastaSelecionada: string;
   public
     { Public declarations }
   end;
@@ -79,7 +80,7 @@ implementation
 
 procedure TForm1.ErrorTreatment(const Operation: string; E: exception);
 begin
-  MessageDlg('Erro durante a opera��o de ' + Operation + ': ' + E.Message,
+  MessageDlg('Erro durante a operação de ' + Operation + ': ' + E.Message,
     mtError, [mbOK], 0);
 end;
 
@@ -185,10 +186,91 @@ end;
 
 procedure TForm1.btnSelecionarArquivoClick(Sender: TObject);
 var
-  vDialog: TOpenDialog;
-  vFileStream: TFileStream;
+  PastaDialog: TFileOpenDialog;
 begin
+  PastaDialog := TFileOpenDialog.Create(nil);
+  try
+    PastaDialog.Title := 'Selecione a pasta para compactar';
+    PastaDialog.Options := [fdoPickFolders, fdoPathMustExist, fdoForceFileSystem];
+    if PastaDialog.Execute then
+    begin
+      FPastaSelecionada := PastaDialog.FileName;
+      lblStatusArquivo.AutoSize := False;
+      lblStatusArquivo.ShowAccelChar := False;
+      lblStatusArquivo.EllipsisPosition := epPathEllipsis;
+      lblStatusArquivo.Anchors := [akLeft, akTop, akRight];
+      lblStatusArquivo.Width := TabComp.ClientWidth - lblStatusArquivo.Left - 8;
+      lblStatusArquivo.Caption := FPastaSelecionada;
+      lblStatusCompressao.Caption := 'Compressão não concluída!';
+    end;
+  finally
+    PastaDialog.Free;
+  end;
+end;
 
+procedure TForm1.btnSalvarArquivoClick(Sender: TObject);
+var
+  SaveDialog: TSaveDialog;
+  Qtd: Integer;
+begin
+  if Trim(FPastaSelecionada) = '' then
+  begin
+    ShowMessage('Selecione uma pasta antes de compactar.');
+    Exit;
+  end;
+
+  if not DirectoryExists(FPastaSelecionada) then
+  begin
+    ShowMessage('A pasta selecionada não existe.');
+    Exit;
+  end;
+
+  SaveDialog := TSaveDialog.Create(nil);
+  try
+    SaveDialog.Title := 'Salvar arquivo compactado';
+    SaveDialog.Filter := 'Arquivo ZIP (*.zip)|*.zip';
+    SaveDialog.DefaultExt := 'zip';
+    SaveDialog.Options := SaveDialog.Options + [ofOverwritePrompt, ofExtensionDifferent];
+    SaveDialog.InitialDir := ExtractFileDir(
+      ExcludeTrailingPathDelimiter(FPastaSelecionada));
+    SaveDialog.FileName := ExtractFileName(
+      ExcludeTrailingPathDelimiter(FPastaSelecionada)) + '.zip';
+    if not SaveDialog.Execute then
+      Exit;
+
+    lblStatusCompressao.Caption := 'Compactando...';
+    lblStatusCompressao.Update;
+    Screen.Cursor := crHourGlass;
+    try
+      try
+        Qtd := uCompressao.CompactarPasta(FPastaSelecionada, SaveDialog.FileName);
+      finally
+        Screen.Cursor := crDefault;
+      end;
+
+      if Qtd = 0 then
+      begin
+        lblStatusCompressao.Caption := 'Compressão não concluída!';
+        if FileExists(SaveDialog.FileName) then
+          ShowMessage('A pasta não contém arquivos para compactar. ' +
+            'O arquivo existente não foi alterado.')
+        else
+          ShowMessage('A pasta não contém arquivos para compactar.');
+      end
+      else if Qtd = 1 then
+        lblStatusCompressao.Caption := '1 arquivo compactado.'
+      else
+        lblStatusCompressao.Caption := IntToStr(Qtd) + ' arquivos compactados.';
+    except
+      on E: Exception do
+      begin
+        lblStatusCompressao.Caption := 'Compressão não concluída!';
+        ErrorTreatment('compactação', E);
+      end;
+    end;
+  finally
+    SaveDialog.Free;
+  end;
 end;
 
 procedure TForm1.btnGenerateHashClick(Sender: TObject);
@@ -322,6 +404,12 @@ begin
 
   MainClient.ActivePageIndex := 0;
   HighlightActiveButton(Base64Button);
+
+  lblStatusArquivo.AutoSize := False;
+  lblStatusArquivo.ShowAccelChar := False;
+  lblStatusArquivo.EllipsisPosition := epPathEllipsis;
+  lblStatusArquivo.Anchors := [akLeft, akTop, akRight];
+  lblStatusArquivo.Width := TabComp.ClientWidth - lblStatusArquivo.Left - 8;
 end;
 
 {$R *.dfm}
