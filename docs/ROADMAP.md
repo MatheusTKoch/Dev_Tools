@@ -60,6 +60,8 @@ fpc -Mdelphi -FuUnits tests/TestCompressao.lpr
 
 ## Etapa 2 — Hash de ponta a ponta
 
+**Status:** implementada nesta branch, aguardando revisão.
+
 - Calcular CRC32 (o item já está no grupo).
 - Hashear arquivo pelos bytes, em blocos, sem carregar o arquivo inteiro e sem o teto de 10 MB.
 - Remover o `if` de SHA-512 duplicado.

@@ -3,11 +3,11 @@
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages, System.Hash, System.SysUtils,
+  Winapi.Windows, Winapi.Messages, System.SysUtils,
   System.Variants, System.Classes, System.NetEncoding, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Menus, Vcl.ExtCtrls, Vcl.ComCtrls,
   Vcl.StdCtrls, IdBaseComponent, IdNetworkCalculator, Vcl.CheckLst,
-  Vcl.ControlList, uBase64, uCompressao;
+  Vcl.ControlList, uBase64, uCompressao, uHash;
 
 type
   TForm1 = class(TForm)
@@ -50,6 +50,7 @@ type
     lblStatusCompressao: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure HighlightActiveButton(Button: TButton);
+    procedure DestacarModoHash(Botao: TButton);
     procedure Base64ButtonClick(Sender: TObject);
     procedure CalcButtonClick(Sender: TObject);
     procedure HashButtonClick(Sender: TObject);
@@ -69,6 +70,8 @@ type
 
   private
     FPastaSelecionada: string;
+    FArquivoHash: string;
+    FModoArquivoHash: Boolean;
   public
     { Public declarations }
   end;
@@ -98,6 +101,15 @@ begin
   end;
 
   Button.Font.Color := clBlue;
+end;
+
+procedure TForm1.DestacarModoHash(Botao: TButton);
+begin
+  btnTextHash.Font.Style := [];
+  btnTextHash.Font.Color := clWindowText;
+  btnFileHash.Font.Style := [];
+  btnFileHash.Font.Color := clWindowText;
+  Botao.Font.Color := clBlue;
 end;
 
 procedure TForm1.Base64ButtonClick(Sender: TObject);
@@ -141,44 +153,21 @@ end;
 procedure TForm1.btnFileHashClick(Sender: TObject);
 var
   OpenDialog: TOpenDialog;
-  FileStream: TFileStream;
-  Buffer: TBytes;
-  FileSize: Int64;
 begin
-  btnTextHash.Font.Style := [];
-  btnTextHash.Font.Color := clWindowText;
-  HighlightActiveButton(btnFileHash);
   OpenDialog := TOpenDialog.Create(nil);
   try
-    OpenDialog.Title := 'Select file';
-    OpenDialog.Filter := 'Select all files (*.*)|*.*';
+    OpenDialog.Title := 'Selecione o arquivo';
+    OpenDialog.Filter := 'Todos os arquivos (*.*)|*.*';
+    OpenDialog.Options := OpenDialog.Options + [ofFileMustExist, ofPathMustExist];
+    if not OpenDialog.Execute then
+      Exit;
 
-    if OpenDialog.Execute then
-    begin
-      try
-        FileStream := TFileStream.Create(OpenDialog.FileName,
-          fmOpenRead or fmShareDenyNone);
-        try
-          FileSize := FileStream.Size;
-
-          if FileSize > 10 * 1024 * 1024 then
-          begin
-            ShowMessage('File selected is too big.');
-            Exit;
-          end;
-
-          SetLength(Buffer, FileSize);
-          FileStream.ReadBuffer(Buffer[0], FileSize);
-          memoTextInputHash.Lines.LoadFromFile(OpenDialog.FileName);
-
-        finally
-          FileStream.Free;
-        end;
-      except
-        on E: exception do
-          ShowMessage('Error reading file: ' + E.Message);
-      end;
-    end;
+    FArquivoHash := OpenDialog.FileName;
+    FModoArquivoHash := True;
+    DestacarModoHash(btnFileHash);
+    memoTextInputHash.ReadOnly := True;
+    memoTextInputHash.Text := FArquivoHash;
+    memoTextOutputHash.Text := '';
   finally
     OpenDialog.Free;
   end;
@@ -275,66 +264,48 @@ end;
 
 procedure TForm1.btnGenerateHashClick(Sender: TObject);
 var
-  textoSelecionado: string;
-  hashMD5: THashMD5;
-  hashSHA1: THashSHA1;
-  hashSHA2: THashSHA2;
+  Algoritmo: string;
 begin
-  if radTypeHash.ItemIndex >= 0 then
+  if radTypeHash.ItemIndex < 0 then
   begin
-    textoSelecionado := radTypeHash.Items[radTypeHash.ItemIndex];
+    ShowMessage('Selecione um algoritmo.');
+    Exit;
   end;
 
+  Algoritmo := radTypeHash.Items[radTypeHash.ItemIndex];
   try
-    if textoSelecionado = 'MD5' then
+    if FModoArquivoHash then
     begin
-      hashMD5 := THashMD5.Create;
-      hashMD5.Update(memoTextInputHash.Text);
-      memoTextOutputHash.Text := hashMD5.HashAsString;
-    end;
-
-    if textoSelecionado = 'SHA-1' then
+      if Trim(FArquivoHash) = '' then
+      begin
+        ShowMessage('Selecione um arquivo.');
+        Exit;
+      end;
+      memoTextOutputHash.Text := uHash.HashArquivo(FArquivoHash, Algoritmo);
+    end
+    else
+      memoTextOutputHash.Text := uHash.HashTexto(memoTextInputHash.Text, Algoritmo);
+  except
+    on E: Exception do
     begin
-      hashSHA1 := THashSHA1.Create;
-      hashSHA1.Update(memoTextInputHash.Text);
-      memoTextOutputHash.Text := hashSHA1.HashAsString;
+      memoTextOutputHash.Text := '';
+      if FModoArquivoHash then
+        ErrorTreatment('leitura do arquivo', E)
+      else
+        ErrorTreatment('geração do hash', E);
     end;
-
-    if textoSelecionado = 'SHA-256' then
-    begin
-      hashSHA2 := THashSHA2.Create(SHA256);
-      hashSHA2.Update(memoTextInputHash.Text);
-      memoTextOutputHash.Text := hashSHA2.HashAsString;
-    end;
-
-    if textoSelecionado = 'SHA-384' then
-    begin
-      hashSHA2 := THashSHA2.Create(SHA384);
-      hashSHA2.Update(memoTextInputHash.Text);
-      memoTextOutputHash.Text := hashSHA2.HashAsString;
-    end;
-
-    if textoSelecionado = 'SHA-512' then
-    begin
-      hashSHA2 := THashSHA2.Create(SHA512);
-      hashSHA2.Update(memoTextInputHash.Text);
-      memoTextOutputHash.Text := hashSHA2.HashAsString;
-    end;
-
-    if textoSelecionado = 'SHA-512' then
-    begin
-      hashSHA2 := THashSHA2.Create(SHA512);
-      hashSHA2.Update(memoTextInputHash.Text);
-      memoTextOutputHash.Text := hashSHA2.HashAsString;
-    end;
-
-  finally
-    memoTextOutputHash.SetFocus;
   end;
+  memoTextOutputHash.SetFocus;
 end;
 
 procedure TForm1.btnTextHashClick(Sender: TObject);
 begin
+  if FModoArquivoHash then
+    memoTextInputHash.Text := '';
+  FModoArquivoHash := False;
+  FArquivoHash := '';
+  memoTextInputHash.ReadOnly := False;
+  DestacarModoHash(btnTextHash);
   memoTextInputHash.SetFocus;
 end;
 
@@ -342,6 +313,10 @@ procedure TForm1.btnClearHashClick(Sender: TObject);
 begin
   memoTextInputHash.Text := '';
   memoTextOutputHash.Text := '';
+  FModoArquivoHash := False;
+  FArquivoHash := '';
+  memoTextInputHash.ReadOnly := False;
+  DestacarModoHash(btnTextHash);
 end;
 
 procedure TForm1.CalcButtonClick(Sender: TObject);
@@ -360,7 +335,10 @@ procedure TForm1.HashButtonClick(Sender: TObject);
 begin
   MainClient.ActivePage := TabHash;
   HighlightActiveButton(HashButton);
-  HighlightActiveButton(btnTextHash);
+  FModoArquivoHash := False;
+  FArquivoHash := '';
+  memoTextInputHash.ReadOnly := False;
+  DestacarModoHash(btnTextHash);
   memoTextInputHash.Text := '';
   memoTextOutputHash.Text := '';
   memoTextInputHash.SetFocus;
