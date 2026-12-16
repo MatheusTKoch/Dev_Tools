@@ -85,6 +85,17 @@ object Form1: TForm1
       TabOrder = 5
       OnClick = SenhaButtonClick
     end
+    object JwtButton: TButton
+      AlignWithMargins = True
+      Left = 4
+      Top = 238
+      Width = 185
+      Height = 33
+      Align = alTop
+      Caption = 'JWT'
+      TabOrder = 6
+      OnClick = JwtButtonClick
+    end
   end
   object MainClient: TPageControl
     Left = 193
@@ -1018,6 +1029,128 @@ object Form1: TForm1
         ReadOnly = True
         TabOrder = 9
         TabStop = False
+      end
+    end
+    object TabJwt: TTabSheet
+      Caption = 'JWT'
+      ImageIndex = 6
+      TabVisible = False
+      object lblTitleJwt: TLabel
+        Left = 16
+        Top = 8
+        Width = 36
+        Height = 21
+        Caption = 'JWT'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Segoe UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object lblJwtAviso: TLabel
+        Left = 16
+        Top = 32
+        Width = 220
+        Height = 15
+        Caption = 'A assinatura N'#195'O '#233' verificada.'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clRed
+        Font.Height = -12
+        Font.Name = 'Segoe UI'
+        Font.Style = [fsBold]
+        ParentFont = False
+      end
+      object lblJwtToken: TLabel
+        Left = 16
+        Top = 56
+        Width = 35
+        Height = 15
+        Caption = 'Token:'
+      end
+      object lblJwtAlg: TLabel
+        Left = 16
+        Top = 168
+        Width = 22
+        Height = 15
+        Caption = 'alg:'
+      end
+      object lblJwtTyp: TLabel
+        Left = 200
+        Top = 168
+        Width = 22
+        Height = 15
+        Caption = 'typ:'
+      end
+      object lblJwtExp: TLabel
+        Left = 16
+        Top = 188
+        Width = 23
+        Height = 15
+        Caption = 'exp:'
+      end
+      object lblJwtIat: TLabel
+        Left = 16
+        Top = 208
+        Width = 18
+        Height = 15
+        Caption = 'iat:'
+      end
+      object lblJwtNbf: TLabel
+        Left = 16
+        Top = 228
+        Width = 23
+        Height = 15
+        Caption = 'nbf:'
+      end
+      object lblJwtCab: TLabel
+        Left = 16
+        Top = 252
+        Width = 70
+        Height = 15
+        Caption = 'Cabe'#231'alho:'
+      end
+      object lblJwtPay: TLabel
+        Left = 16
+        Top = 400
+        Width = 44
+        Height = 15
+        Caption = 'Payload:'
+      end
+      object memoJwtEntrada: TMemo
+        Left = 16
+        Top = 74
+        Width = 390
+        Height = 56
+        ScrollBars = ssVertical
+        TabOrder = 0
+      end
+      object btnLerJwt: TButton
+        Left = 16
+        Top = 136
+        Width = 90
+        Height = 25
+        Caption = 'Ler'
+        TabOrder = 1
+        OnClick = btnLerJwtClick
+      end
+      object memoJwtCab: TMemo
+        Left = 16
+        Top = 270
+        Width = 390
+        Height = 120
+        ReadOnly = True
+        ScrollBars = ssVertical
+        TabOrder = 2
+      end
+      object memoJwtPay: TMemo
+        Left = 16
+        Top = 418
+        Width = 390
+        Height = 150
+        ReadOnly = True
+        ScrollBars = ssVertical
+        TabOrder = 3
       end
     end
   end
