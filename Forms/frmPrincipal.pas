@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
   Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.StdCtrls, uBase64, uCompressao, uHash,
-  uBaseNumerica, uTexto, uSenha, uJwt;
+  uBaseNumerica, uTexto, uSenha, uJwt, uLinhas;
 
 type
   TForm1 = class(TForm)
@@ -106,6 +106,26 @@ type
     btnJsonIndentar: TButton;
     btnJsonCompactar: TButton;
     memoJsonSaida: TMemo;
+    lblFinaisTitulo: TLabel;
+    lblStatusFinal: TLabel;
+    btnAbrirFinal: TButton;
+    btnConverterFinal: TButton;
+    btnSalvarFinal: TButton;
+    radFinalLinha: TRadioGroup;
+    memoFinal: TMemo;
+    lblContagemTitulo: TLabel;
+    memoContagem: TMemo;
+    btnContarTexto: TButton;
+    lblResultadoContagem: TLabel;
+    lblDiffTitulo: TLabel;
+    lblDiffEsq: TLabel;
+    lblDiffDir: TLabel;
+    memoDiffA: TMemo;
+    memoDiffB: TMemo;
+    chkDiffEspaco: TCheckBox;
+    chkDiffCaixa: TCheckBox;
+    btnDiffTexto: TButton;
+    memoDiffSaida: TMemo;
     lblTitleSenha: TLabel;
     lblSenhaAjuda: TLabel;
     lblSenhaTamanho: TLabel;
@@ -175,9 +195,17 @@ type
     procedure JwtButtonClick(Sender: TObject);
     procedure btnLerJwtClick(Sender: TObject);
     procedure LimparJwt;
+    procedure btnAbrirFinalClick(Sender: TObject);
+    procedure btnConverterFinalClick(Sender: TObject);
+    procedure btnSalvarFinalClick(Sender: TObject);
+    procedure btnContarTextoClick(Sender: TObject);
+    procedure btnDiffTextoClick(Sender: TObject);
+    procedure MostrarFinal;
 
   private
     FPastaSelecionada: string;
+    FTextoFinal: string;
+    FNomeArquivoFinal: string;
     FArquivoZipExtrair: string;
     FPastaDestinoExtrair: string;
     FArquivoHash: string;
@@ -873,6 +901,150 @@ begin
       memoJsonSaida.Text := '';
       ErrorTreatment('formatação do JSON', E);
     end;
+  end;
+end;
+
+procedure TForm1.MostrarFinal;
+begin
+  if FNomeArquivoFinal = '' then
+    lblStatusFinal.Caption := 'Abra um arquivo para detectar o final.'
+  else
+    lblStatusFinal.Caption := uLinhas.NomeFinalLinha(uLinhas.DetectarFinalLinha(FTextoFinal)) +
+      ' — ' + ExtractFileName(FNomeArquivoFinal);
+  memoFinal.Text := FTextoFinal;
+end;
+
+procedure TForm1.btnAbrirFinalClick(Sender: TObject);
+var
+  Dialogo: TOpenDialog;
+begin
+  Dialogo := TOpenDialog.Create(nil);
+  try
+    Dialogo.Title := 'Selecione o arquivo de texto';
+    Dialogo.Filter := 'Texto (*.txt)|*.txt|Todos os arquivos (*.*)|*.*';
+    Dialogo.Options := Dialogo.Options + [ofFileMustExist, ofPathMustExist];
+    if not Dialogo.Execute then
+      Exit;
+    Screen.Cursor := crHourGlass;
+    try
+      try
+        FTextoFinal := uLinhas.LerTextoArquivo(Dialogo.FileName);
+        FNomeArquivoFinal := Dialogo.FileName;
+        MostrarFinal;
+      except
+        on E: Exception do
+        begin
+          FTextoFinal := '';
+          FNomeArquivoFinal := '';
+          MostrarFinal;
+          ErrorTreatment('leitura do arquivo', E);
+        end;
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  finally
+    Dialogo.Free;
+  end;
+end;
+
+procedure TForm1.btnConverterFinalClick(Sender: TObject);
+var
+  Destino: TFinalLinha;
+begin
+  if FNomeArquivoFinal = '' then
+  begin
+    ShowMessage('Abra um arquivo primeiro.');
+    Exit;
+  end;
+  case radFinalLinha.ItemIndex of
+    0: Destino := flCRLF;
+    1: Destino := flLF;
+    2: Destino := flCR;
+  else
+    begin
+      ShowMessage('Selecione o final de linha.');
+      Exit;
+    end;
+  end;
+  try
+    FTextoFinal := uLinhas.ConverterFinalLinha(FTextoFinal, Destino);
+    MostrarFinal;
+  except
+    on E: Exception do
+      ErrorTreatment('conversão do final de linha', E);
+  end;
+end;
+
+procedure TForm1.btnSalvarFinalClick(Sender: TObject);
+var
+  Dialogo: TSaveDialog;
+begin
+  if FNomeArquivoFinal = '' then
+  begin
+    ShowMessage('Abra um arquivo primeiro.');
+    Exit;
+  end;
+  Dialogo := TSaveDialog.Create(nil);
+  try
+    Dialogo.Title := 'Salvar o arquivo de texto';
+    Dialogo.Filter := 'Texto (*.txt)|*.txt|Todos os arquivos (*.*)|*.*';
+    Dialogo.Options := Dialogo.Options + [ofOverwritePrompt, ofPathMustExist];
+    Dialogo.FileName := FNomeArquivoFinal;
+    if not Dialogo.Execute then
+      Exit;
+    Screen.Cursor := crHourGlass;
+    try
+      try
+        uLinhas.GravarTextoArquivo(Dialogo.FileName, FTextoFinal);
+        FNomeArquivoFinal := Dialogo.FileName;
+        MostrarFinal;
+      except
+        on E: Exception do
+          ErrorTreatment('gravação do arquivo', E);
+      end;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  finally
+    Dialogo.Free;
+  end;
+end;
+
+procedure TForm1.btnContarTextoClick(Sender: TObject);
+var
+  C: TContagem;
+begin
+  try
+    C := uLinhas.ContarTexto(memoContagem.Text);
+    lblResultadoContagem.Caption := IntToStr(C.Caracteres) + ' caracteres, ' +
+      IntToStr(C.Palavras) + ' palavras, ' + IntToStr(C.Linhas) + ' linhas, ' +
+      IntToStr(C.BytesUtf8) + ' bytes UTF-8';
+  except
+    on E: Exception do
+    begin
+      lblResultadoContagem.Caption := '';
+      ErrorTreatment('contagem do texto', E);
+    end;
+  end;
+end;
+
+procedure TForm1.btnDiffTextoClick(Sender: TObject);
+begin
+  Screen.Cursor := crHourGlass;
+  try
+    try
+      memoDiffSaida.Text := uLinhas.DiffTexto(memoDiffA.Text, memoDiffB.Text,
+        chkDiffEspaco.Checked, chkDiffCaixa.Checked);
+    except
+      on E: Exception do
+      begin
+        memoDiffSaida.Text := '';
+        ErrorTreatment('diff', E);
+      end;
+    end;
+  finally
+    Screen.Cursor := crDefault;
   end;
 end;
 

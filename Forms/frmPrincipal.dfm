@@ -2,7 +2,7 @@ object Form1: TForm1
   Left = 0
   Top = 0
   Caption = 'DevTools'
-  ClientHeight = 640
+  ClientHeight = 1160
   ClientWidth = 624
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -16,7 +16,7 @@ object Form1: TForm1
     Left = 0
     Top = 0
     Width = 193
-    Height = 640
+    Height = 1160
     Align = alLeft
     TabOrder = 0
     object Base64Button: TButton
@@ -101,7 +101,7 @@ object Form1: TForm1
     Left = 193
     Top = 0
     Width = 431
-    Height = 640
+    Height = 1160
     ActivePage = TabBase64
     Align = alClient
     TabOrder = 1
@@ -894,6 +894,171 @@ object Form1: TForm1
         ReadOnly = True
         ScrollBars = ssVertical
         TabOrder = 14
+      end
+      object lblFinaisTitulo: TLabel
+        Left = 8
+        Top = 568
+        Width = 92
+        Height = 15
+        Caption = 'Finais de linha'
+      end
+      object lblStatusFinal: TLabel
+        Left = 8
+        Top = 624
+        Width = 248
+        Height = 15
+        Caption = 'Abra um arquivo para detectar o final.'
+      end
+      object lblContagemTitulo: TLabel
+        Left = 8
+        Top = 756
+        Width = 56
+        Height = 15
+        Caption = 'Contagem'
+      end
+      object lblResultadoContagem: TLabel
+        Left = 96
+        Top = 830
+        Width = 250
+        Height = 15
+        Caption = 'Caracteres, palavras, linhas e bytes.'
+      end
+      object lblDiffTitulo: TLabel
+        Left = 8
+        Top = 860
+        Width = 23
+        Height = 15
+        Caption = 'Diff'
+      end
+      object lblDiffEsq: TLabel
+        Left = 8
+        Top = 882
+        Width = 49
+        Height = 15
+        Caption = 'Esquerda'
+      end
+      object lblDiffDir: TLabel
+        Left = 206
+        Top = 882
+        Width = 42
+        Height = 15
+        Caption = 'Direita'
+      end
+      object btnAbrirFinal: TButton
+        Left = 8
+        Top = 592
+        Width = 110
+        Height = 25
+        Caption = 'Abrir arquivo'
+        TabOrder = 15
+        OnClick = btnAbrirFinalClick
+      end
+      object btnConverterFinal: TButton
+        Left = 126
+        Top = 592
+        Width = 100
+        Height = 25
+        Caption = 'Converter'
+        TabOrder = 16
+        OnClick = btnConverterFinalClick
+      end
+      object btnSalvarFinal: TButton
+        Left = 234
+        Top = 592
+        Width = 90
+        Height = 25
+        Caption = 'Salvar'
+        TabOrder = 17
+        OnClick = btnSalvarFinalClick
+      end
+      object radFinalLinha: TRadioGroup
+        Left = 8
+        Top = 644
+        Width = 390
+        Height = 46
+        Columns = 3
+        ItemIndex = 0
+        Items.Strings = (
+          'CRLF'
+          'LF'
+          'CR')
+        TabOrder = 18
+      end
+      object memoFinal: TMemo
+        Left = 8
+        Top = 696
+        Width = 390
+        Height = 52
+        ReadOnly = True
+        ScrollBars = ssVertical
+        TabOrder = 19
+      end
+      object memoContagem: TMemo
+        Left = 8
+        Top = 776
+        Width = 390
+        Height = 44
+        ScrollBars = ssVertical
+        TabOrder = 20
+      end
+      object btnContarTexto: TButton
+        Left = 8
+        Top = 826
+        Width = 80
+        Height = 25
+        Caption = 'Contar'
+        TabOrder = 21
+        OnClick = btnContarTextoClick
+      end
+      object memoDiffA: TMemo
+        Left = 8
+        Top = 900
+        Width = 188
+        Height = 72
+        ScrollBars = ssVertical
+        TabOrder = 22
+      end
+      object memoDiffB: TMemo
+        Left = 206
+        Top = 900
+        Width = 188
+        Height = 72
+        ScrollBars = ssVertical
+        TabOrder = 23
+      end
+      object chkDiffEspaco: TCheckBox
+        Left = 8
+        Top = 978
+        Width = 170
+        Height = 17
+        Caption = 'Ignorar espa'#231'o no fim'
+        TabOrder = 24
+      end
+      object chkDiffCaixa: TCheckBox
+        Left = 210
+        Top = 978
+        Width = 150
+        Height = 17
+        Caption = 'Ignorar mai'#250'sculas'
+        TabOrder = 25
+      end
+      object btnDiffTexto: TButton
+        Left = 8
+        Top = 1002
+        Width = 100
+        Height = 25
+        Caption = 'Comparar'
+        TabOrder = 26
+        OnClick = btnDiffTextoClick
+      end
+      object memoDiffSaida: TMemo
+        Left = 8
+        Top = 1034
+        Width = 390
+        Height = 80
+        ReadOnly = True
+        ScrollBars = ssBoth
+        TabOrder = 27
       end
     end
     object TabSenha: TTabSheet
