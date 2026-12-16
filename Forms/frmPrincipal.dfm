@@ -487,6 +487,81 @@ object Form1: TForm1
         ShowFrame = False
         TabOrder = 7
       end
+      object lblHmacTitulo: TLabel
+        Left = 40
+        Top = 416
+        Width = 112
+        Height = 21
+        Caption = 'HMAC-SHA256'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Segoe UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object lblHmacMensagem: TLabel
+        Left = 40
+        Top = 444
+        Width = 61
+        Height = 15
+        Caption = 'Mensagem:'
+      end
+      object lblHmacChave: TLabel
+        Left = 40
+        Top = 472
+        Width = 38
+        Height = 15
+        Caption = 'Chave:'
+      end
+      object edtHmacMensagem: TEdit
+        Left = 110
+        Top = 440
+        Width = 280
+        Height = 23
+        TabOrder = 8
+      end
+      object edtHmacChave: TEdit
+        Left = 110
+        Top = 468
+        Width = 280
+        Height = 23
+        TabOrder = 9
+      end
+      object chkHmacHex: TCheckBox
+        Left = 110
+        Top = 496
+        Width = 150
+        Height = 17
+        Caption = 'Chave em hexadecimal'
+        TabOrder = 10
+      end
+      object chkHmacBase64: TCheckBox
+        Left = 270
+        Top = 496
+        Width = 110
+        Height = 17
+        Caption = 'Sa'#237'da Base64'
+        TabOrder = 11
+      end
+      object btnHmac: TButton
+        Left = 110
+        Top = 520
+        Width = 120
+        Height = 25
+        Caption = 'Gerar HMAC'
+        TabOrder = 12
+        OnClick = btnHmacClick
+      end
+      object edtHmacSaida: TEdit
+        Left = 110
+        Top = 552
+        Width = 280
+        Height = 23
+        ReadOnly = True
+        TabOrder = 13
+        TabStop = False
+      end
     end
     object TabComp: TTabSheet
       Caption = 'Comp'

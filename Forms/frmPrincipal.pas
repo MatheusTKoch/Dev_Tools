@@ -46,6 +46,15 @@ type
     lblResultHash: TLabel;
     btnCopyHash: TButton;
     radTypeHash: TRadioGroup;
+    lblHmacTitulo: TLabel;
+    lblHmacMensagem: TLabel;
+    edtHmacMensagem: TEdit;
+    lblHmacChave: TLabel;
+    edtHmacChave: TEdit;
+    chkHmacHex: TCheckBox;
+    chkHmacBase64: TCheckBox;
+    btnHmac: TButton;
+    edtHmacSaida: TEdit;
     lblCompArquivos: TLabel;
     btnSelecionarArquivo: TButton;
     lblStatusArquivo: TLabel;
@@ -111,6 +120,7 @@ type
     procedure btnFileHashClick(Sender: TObject);
     procedure btnTextHashClick(Sender: TObject);
     procedure btnGenerateHashClick(Sender: TObject);
+    procedure btnHmacClick(Sender: TObject);
     procedure btnSelecionarArquivoClick(Sender: TObject);
     procedure btnSalvarArquivoClick(Sender: TObject);
     procedure btnSelecionarZipClick(Sender: TObject);
@@ -440,6 +450,20 @@ begin
     end;
   end;
   memoTextOutputHash.SetFocus;
+end;
+
+procedure TForm1.btnHmacClick(Sender: TObject);
+begin
+  try
+    edtHmacSaida.Text := uHash.HmacSha256Texto(edtHmacMensagem.Text, edtHmacChave.Text,
+      chkHmacHex.Checked, chkHmacBase64.Checked);
+  except
+    on E: Exception do
+    begin
+      edtHmacSaida.Text := '';
+      ErrorTreatment('HMAC-SHA256', E);
+    end;
+  end;
 end;
 
 procedure TForm1.btnTextHashClick(Sender: TObject);
