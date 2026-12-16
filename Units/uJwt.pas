@@ -315,7 +315,17 @@ begin
     raise Exception.Create('O campo ' + Nome + ' não é um inteiro.');
   Campo.Presente := True;
   Campo.Valor := N;
-  Campo.TextoUtc := TextoDeUnix(N, False);
+  try
+    Campo.TextoUtc := TextoDeUnix(N, False);
+  except
+    on E: ERangeError do
+      raise Exception.Create('O campo ' + Nome + ' está fora do intervalo de data.');
+    on E: Exception do
+      if Pos('intervalo de data', E.Message) > 0 then
+        raise Exception.Create('O campo ' + Nome + ' está fora do intervalo de data.')
+      else
+        raise;
+  end;
 end;
 
 function LerJwt(const Token: string; AgoraUnix: Int64): TJwtLido;

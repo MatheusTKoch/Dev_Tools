@@ -250,6 +250,8 @@ begin
 end;
 
 function TextoDeUnix(const Valor: Int64; Milissegundos: Boolean): string;
+const
+  LimiteSegundos = 60000000000000000;
 var
   Seg, Frac, Resto, Dias: Int64;
   Ano, Mes, Dia, Hora, Minuto, Segundo: Integer;
@@ -264,6 +266,8 @@ begin
     Seg := Valor;
     Frac := 0;
   end;
+  if (Seg > LimiteSegundos) or (Seg < -LimiteSegundos) then
+    raise Exception.Create('Timestamp fora do intervalo de data.');
   Dias := DivPiso(Seg, 86400);
   Resto := ModPiso(Seg, 86400);
   CivilDeDias(Dias, Ano, Mes, Dia);

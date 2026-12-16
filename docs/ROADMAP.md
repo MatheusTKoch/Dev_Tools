@@ -167,7 +167,7 @@ fpc -Mdelphi -Cior -FuUnits tests/TestSenha.lpr
 
 **Status:** implementada nesta branch, aguardando revisão.
 
-Botão **JWT** na barra. Cola o token (aceita espaços e o prefixo `Bearer`), separa as 3 partes e decodifica cabeçalho e payload em Base64url, com ou sem `=`. Mostra o JSON indentado, `alg` e `typ`. `exp`, `iat` e `nbf` viram data UTC; `exp` diz se já passou em relação ao UTC de agora. `alg: none` com assinatura vazia é aceito. JWE (5 partes) é recusado. A página deixa claro que a assinatura **não** é verificada.
+Botão **JWT** na barra. Cola o token (aceita espaços e o prefixo `Bearer`), separa as 3 partes e decodifica cabeçalho e payload em Base64url, com ou sem `=`. Mostra o JSON indentado, `alg` e `typ`. `exp`, `iat` e `nbf` viram data UTC; `exp` diz se já passou em relação ao UTC de agora. `alg: none` com assinatura vazia é aceito. JWE (5 partes) é recusado. A página deixa claro que a assinatura **não** é verificada. `TextoDeUnix` recusa um instante fora de ±6×10^16 segundos (em milissegundos o limite é o mesmo instante), e o JWT repete isso com o nome do campo (`exp`, `iat` ou `nbf`).
 
 Verificação, na raiz do repositório:
 

@@ -116,6 +116,37 @@ begin
   Verificar(TextoDeUnix(946684800, False) = '2000-01-01 00:00:00', 'ano 2000');
   Verificar(TextoDeUnix(1500, True) = '1970-01-01 00:00:01.500', 'milissegundos');
   Verificar(TextoDeUnix(-1500, True) = '1969-12-31 23:59:58.500', 'ms negativo');
+  Verificar(Length(TextoDeUnix(60000000000000000, False)) >= 19, 'limite segundos');
+  Verificar(TextoDeUnix(-60000000000000000, False)[1] = '-', 'limite negativo');
+  Verificar(Length(TextoDeUnix(High(Int64), True)) >= 19, 'ms no extremo');
+  Verificar(Length(TextoDeUnix(Low(Int64), True)) >= 19, 'ms no extremo negativo');
+  try
+    TextoDeUnix(High(Int64), False);
+    EsperaErro('int64 max');
+  except
+    on E: ERangeError do
+      Falhar('ERangeError max');
+    on E: Exception do
+      Verificar(Pos('fora do intervalo', E.Message) > 0, E.Message);
+  end;
+  try
+    TextoDeUnix(Low(Int64), False);
+    EsperaErro('int64 min');
+  except
+    on E: ERangeError do
+      Falhar('ERangeError min');
+    on E: Exception do
+      Verificar(Pos('fora do intervalo', E.Message) > 0, E.Message);
+  end;
+  try
+    TextoDeUnix(60000000000000001, False);
+    EsperaErro('logo apos o limite');
+  except
+    on E: ERangeError do
+      Falhar('ERangeError apos');
+    on E: Exception do
+      Verificar(Pos('fora do intervalo', E.Message) > 0, E.Message);
+  end;
   Verificar(UnixDeTexto('1970-01-01 00:00:00', False) = 0, 'volta epoca');
   Verificar(UnixDeTexto('1970-01-01T00:00:00', False) = 0, 'iso com T');
   Verificar(UnixDeTexto('2000-02-29 00:00:00', False) =

@@ -174,5 +174,47 @@ begin
       Verificar(Pos('assinatura', E.Message) > 0, E.Message);
   end;
 
+  Cab := Parte('{"alg":"HS256"}');
+  try
+    LerJwt(TokenDe(Cab, Parte('{"exp":9223372036854775807}'), 'x'), 1);
+    Falhar('exp max');
+  except
+    on E: ERangeError do
+      Falhar('ERangeError exp');
+    on E: Exception do
+      Verificar(Pos('exp', E.Message) * Pos('fora do intervalo', E.Message) > 0, E.Message);
+  end;
+  try
+    LerJwt(TokenDe(Cab, Parte('{"exp":-9223372036854775808}'), 'x'), 1);
+    Falhar('exp min');
+  except
+    on E: ERangeError do
+      Falhar('ERangeError exp min');
+    on E: Exception do
+      Verificar(Pos('exp', E.Message) * Pos('fora do intervalo', E.Message) > 0, E.Message);
+  end;
+  try
+    LerJwt(TokenDe(Cab, Parte('{"iat":9223372036854775807}'), 'x'), 1);
+    Falhar('iat max');
+  except
+    on E: ERangeError do
+      Falhar('ERangeError iat');
+    on E: Exception do
+      Verificar(Pos('iat', E.Message) * Pos('fora do intervalo', E.Message) > 0, E.Message);
+  end;
+  try
+    LerJwt(TokenDe(Cab, Parte('{"nbf":-9223372036854775808}'), 'x'), 1);
+    Falhar('nbf min');
+  except
+    on E: ERangeError do
+      Falhar('ERangeError nbf');
+    on E: Exception do
+      Verificar(Pos('nbf', E.Message) * Pos('fora do intervalo', E.Message) > 0, E.Message);
+  end;
+  J := LerJwt(TokenDe(Cab, Parte('{"exp":60000000000000000}'), 'x'), 1);
+  Verificar(J.Exp.Presente, 'exp no limite');
+  Verificar(J.Exp.TextoUtc = TextoDeUnix(60000000000000000, False), 'exp limite data');
+  Verificar(not J.Expirado, 'exp limite ainda valido');
+
   Writeln('OK');
 end.
