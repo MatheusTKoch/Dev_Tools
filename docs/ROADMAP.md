@@ -177,11 +177,15 @@ fpc -Mdelphi -Cior -FuUnits tests/TestJwt.lpr
 
 ## Etapa 11 — Texto: finais de linha, contagem e diff
 
-Na página da etapa 6:
+**Status:** implementada nesta branch, aguardando revisão.
 
-- Converter finais de linha.
-- Contar caracteres e linhas.
-- Diff entre dois memos.
+Botão **Linhas** na barra, página própria com a altura de 640. **Abrir arquivo** lê os bytes crus (o memo do VCL trocaria o final) e diz se é LF, CR, CRLF, misto ou sem quebra. **Converter** troca para o final escolhido e **Salvar** grava esses bytes. **Contar** mostra caracteres (pontos de código), palavras, linhas e bytes UTF-8. O diff é por LCS, linha a linha, com opção de ignorar espaço no fim e maiúsculas. Acima de 400000 células (linhas da esquerda vezes as da direita) a conta é recusada para a tela não travar.
+
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -Cior -FuUnits tests/TestLinhas.lpr
+```
 
 ## Etapa 12 — README
 

@@ -9,7 +9,8 @@ uses
   uBaseNumerica in 'Units\uBaseNumerica.pas',
   uTexto in 'Units\uTexto.pas',
   uSenha in 'Units\uSenha.pas',
-  uJwt in 'Units\uJwt.pas';
+  uJwt in 'Units\uJwt.pas',
+  uLinhas in 'Units\uLinhas.pas';
 
 {$R *.res}
 
