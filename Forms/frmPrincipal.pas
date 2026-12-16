@@ -18,6 +18,7 @@ type
     TextoButton: TButton;
     SenhaButton: TButton;
     JwtButton: TButton;
+    LinhasButton: TButton;
     TabBase64: TTabSheet;
     TabCalc: TTabSheet;
     TabHash: TTabSheet;
@@ -25,6 +26,7 @@ type
     TabTexto: TTabSheet;
     TabSenha: TTabSheet;
     TabJwt: TTabSheet;
+    TabLinhas: TTabSheet;
     lblTitleBase64: TLabel;
     lblInputBase64: TLabel;
     lblOutputBase64: TLabel;
@@ -106,6 +108,7 @@ type
     btnJsonIndentar: TButton;
     btnJsonCompactar: TButton;
     memoJsonSaida: TMemo;
+    lblTitleLinhas: TLabel;
     lblFinaisTitulo: TLabel;
     lblStatusFinal: TLabel;
     btnAbrirFinal: TButton;
@@ -193,6 +196,7 @@ type
     procedure btnGerarSenhaClick(Sender: TObject);
     procedure btnCopiarSenhaClick(Sender: TObject);
     procedure JwtButtonClick(Sender: TObject);
+    procedure LinhasButtonClick(Sender: TObject);
     procedure btnLerJwtClick(Sender: TObject);
     procedure LimparJwt;
     procedure btnAbrirFinalClick(Sender: TObject);
@@ -231,7 +235,7 @@ var
   i: Integer;
 begin
   AllButtons := [Base64Button, CalcButton, HashButton, CompButton, TextoButton,
-    SenhaButton, JwtButton];
+    SenhaButton, JwtButton, LinhasButton];
 
   for i := 0 to Length(AllButtons) - 1 do
   begin
@@ -746,6 +750,12 @@ begin
   HighlightActiveButton(JwtButton);
 end;
 
+procedure TForm1.LinhasButtonClick(Sender: TObject);
+begin
+  MainClient.ActivePage := TabLinhas;
+  HighlightActiveButton(LinhasButton);
+end;
+
 procedure TForm1.LimparJwt;
 begin
   lblJwtAlg.Caption := 'alg:';
@@ -1117,6 +1127,13 @@ begin
   JwtButton.Margins.Top := 5;
   JwtButton.Margins.Left := 5;
   JwtButton.Margins.Right := 5;
+
+  LinhasButton.Align := alTop;
+  LinhasButton.Height := 40;
+  LinhasButton.AlignWithMargins := true;
+  LinhasButton.Margins.Top := 5;
+  LinhasButton.Margins.Left := 5;
+  LinhasButton.Margins.Right := 5;
 
   MainClient.ActivePageIndex := 0;
   HighlightActiveButton(Base64Button);
