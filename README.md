@@ -6,11 +6,11 @@ O programa é uma aplicação VCL para Windows, Win32 e Win64, feita no Delphi 1
 
 ## Páginas
 
-### Base64
+### Base64 Converter
 
-Codifica e decodifica texto em Base64. A caixa **URL** usa o alfabeto Base64url (`-` e `_` no lugar de `+` e `/`) e, na codificação, não grava o preenchimento `=`. A decodificação aceita o texto com ou sem `=`.
+Codifica e decodifica texto em Base64. A caixa **Base64url** usa o alfabeto Base64url (`-` e `_` no lugar de `+` e `/`) e, na codificação, não grava o preenchimento `=`. A decodificação aceita o texto com ou sem `=`.
 
-Também codifica um arquivo para o memo e grava o texto decodificado num arquivo. Um arquivo maior que 32 MB não entra no memo.
+**Encode file** manda o arquivo para o memo e **Decode file** grava o texto decodificado num arquivo. Um arquivo maior que 32 MB não entra no memo.
 
 ### Calculadora
 
@@ -18,15 +18,15 @@ Converte um inteiro sem sinal entre binário, octal, decimal e hexadecimal, de 0
 
 ### Hash
 
-Calcula CRC32, MD5, SHA-1, SHA-256, SHA-384 e SHA-512 de um texto ou de um arquivo. O arquivo é lido em blocos de 64 KB, sem o teto antigo de 10 MB. A saída é hexadecimal minúsculo. No Delphi, SHA-256, SHA-384 e SHA-512 vêm de `System.Hash`.
+**Texto** e **Arquivo** calculam CRC32, MD5, SHA-1, SHA-256, SHA-384 e SHA-512. O arquivo é lido em blocos de 64 KB, sem o teto antigo de 10 MB. A saída é hexadecimal minúsculo. No Delphi, SHA-256, SHA-384 e SHA-512 vêm de `System.Hash`.
 
-Na mesma página, HMAC-SHA256. A mensagem e a chave são UTF-8. A chave pode ser hexadecimal. A saída é hex minúsculo ou Base64 comum. No Delphi o cálculo é `THashSHA2.GetHMACAsBytes`.
+Na mesma página, **HMAC-SHA256**. A mensagem e a chave são UTF-8. A caixa **Chave em hexadecimal** lê a chave como bytes. A saída padrão é hex minúsculo; a caixa **Saída Base64** usa Base64 comum. No Delphi o cálculo é `THashSHA2.GetHMACAsBytes`.
 
-### Comprimir arquivos
+### Comprimir Arquivos
 
-Compacta uma pasta inteira, com subpastas, num ZIP. Os nomes dentro do arquivo são relativos e usam `/`. Não entra o próprio ZIP se o destino estiver dentro da pasta, e atalho não é seguido. Pasta sem arquivo para gravar não cria ZIP e não apaga um ZIP que já exista. A troca do arquivo final é por um parcial e um backup, para não deixar o destino pela metade.
+**Selecionar Pasta** e **Salvar Arquivo** compactam uma pasta inteira, com subpastas, num ZIP. Os nomes dentro do arquivo são relativos e usam `/`. Não entra o próprio ZIP se o destino estiver dentro da pasta, e um link simbólico não entra no ZIP. Pasta sem arquivo para gravar não cria ZIP e não apaga um ZIP que já exista. A troca do arquivo final é por um parcial e um backup, para não deixar o destino pela metade.
 
-**Extrair ZIP** pede o arquivo e a pasta de destino. Antes de gravar, cada nome é conferido. São recusados `..`, caminho absoluto, letra de unidade, espaço ou ponto no fim do segmento, nomes de dispositivo DOS (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, com ou sem extensão) e dois itens que só diferem na caixa. O caminho final tem de continuar dentro da pasta de destino. No Windows, um diretório intermediário que já é ponto de nova análise é recusado, e o arquivo final também, se já existir e for atalho.
+**Extrair ZIP** pede o arquivo (**Selecionar ZIP**) e a pasta de destino (**Pasta de destino**). Antes de gravar, cada nome é conferido. São recusados caminho absoluto, letra de unidade, nome de dispositivo DOS (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, com ou sem extensão) e dois itens que só diferem na caixa. Espaço ou ponto no fim de um segmento é tirado, não recusado: `arquivo.txt.` sai como `arquivo.txt`. O nome só é recusado quando não sobra nada válido (`''`, `.`, `..`) ou quando é um dispositivo DOS. O caminho final tem de continuar dentro da pasta de destino. No Windows, `EhReparsePoint` recusa um diretório intermediário que já existe e é link simbólico ou junction (reparse point), e faz a mesma checagem no caminho final, inclusive quando ele já existe.
 
 A caixa **Substituir arquivos existentes** começa desmarcada. Se algum arquivo já está no destino, a extração para e não grava nada. Marcada, substitui. O rótulo diz quantos arquivos saíram.
 
@@ -34,18 +34,18 @@ No Delphi a leitura do ZIP é `System.Zip`.
 
 ### Texto
 
-- **URL:** codifica no RFC 3986 (espaço vira `%20`, `+` vira `%2B`). Na volta, `%20` e `+` viram espaço.
-- **UUID:** gera um UUID versão 4.
-- **Unix (UTC):** converte segundos ou milissegundos para data UTC, e o contrário. A data aceita espaço ou `T` entre o dia e a hora. O valor é sempre UTC, não o fuso da máquina.
-- **JSON:** indenta ou compacta.
+- **URL:** **Codificar** e **Decodificar** seguem o RFC 3986 (espaço vira `%20`, `+` vira `%2B`). Na volta, `%20` e `+` viram espaço.
+- **UUID:** **Gerar** cria um UUID versão 4.
+- **Unix (UTC):** **Para data** e **Para timestamp** convertem entre o número e a data UTC, em **Segundos** ou **Milissegundos**. A data aceita espaço ou `T` entre o dia e a hora. O valor é sempre UTC, não o fuso da máquina.
+- **JSON:** **Indentar** ou **Compactar**.
 
 ### Senha
 
 Gera senha ou token. O tamanho é a quantidade de caracteres da senha, ou de bytes do token.
 
-A senha usa maiúsculas, minúsculas, dígitos e símbolos. Dá para tirar os ambíguos `0`, `O`, `o`, `1`, `l` e `I`. Cada classe marcada entra pelo menos uma vez. O índice até 256 sai de um byte; acima disso, de dois bytes. O resto da divisão é descartado, para cada posição ter a mesma chance.
+As caixas **Maiúsculas (A-Z)**, **Minúsculas (a-z)**, **Dígitos (0-9)** e **Símbolos** escolhem o alfabeto. **Excluir ambíguos (0, O, 1, l, I)** tira esses caracteres. Cada classe marcada entra pelo menos uma vez. O índice até 256 sai de um byte; acima disso, de dois bytes. O resto da divisão é descartado, para cada posição ter a mesma chance.
 
-O token é hex minúsculo ou Base64url, sem `=`. **Copiar** seleciona o resultado e manda para a área de transferência.
+Os modos **Token hex** e **Token Base64url** geram hex minúsculo ou Base64url, sem `=`. **Copiar** seleciona o resultado e manda para a área de transferência.
 
 No Windows os bytes vêm de `BCryptGenRandom`. O teste no Free Pascal lê `/dev/urandom`.
 
@@ -55,17 +55,17 @@ Cola um token, com espaços em volta ou o prefixo `Bearer`. A página separa as 
 
 `alg: none` com a terceira parte vazia é aceito. Cinco partes é JWE e é recusado.
 
-A assinatura **não é verificada**. O aviso em vermelho na página é essa regra.
+A assinatura não é verificada. O aviso em vermelho na página diz **A assinatura NÃO é verificada.**
 
 ### Linhas
 
 Página própria, na mesma janela de 640 px de altura.
 
-**Abrir arquivo** lê os bytes do arquivo. O memo do VCL trocaria o final de linha, então a detecção usa o arquivo, não o memo. O rótulo diz LF, CR, CRLF, misto ou sem quebra. **Converter** troca para o final escolhido. **Salvar** grava esses bytes.
+**Abrir arquivo** lê os bytes do arquivo. O memo do VCL trocaria o final de linha, então a detecção usa o arquivo, não o memo. O rótulo diz LF, CR, CRLF, misto ou sem final de linha. **Converter** troca para **CRLF**, **LF** ou **CR**. **Salvar** grava esses bytes.
 
 **Contar** mostra pontos de código, palavras, linhas e bytes UTF-8.
 
-O diff é por LCS, linha a linha, com marcas de linha igual, removida e adicionada. Dá para ignorar espaço no fim da linha e diferença de maiúsculas. Se o produto das duas quantidades de linhas passa de 400000, a conta é recusada para a tela não travar.
+O diff é por LCS, linha a linha, com marcas de linha igual, removida e adicionada. As caixas **Ignorar espaço no fim** e **Ignorar maiúsculas** mudam a comparação. **Comparar** recusa a conta se o produto das duas quantidades de linhas passa de 400000, para a tela não travar.
 
 ## Requisitos
 

@@ -2,7 +2,7 @@
 
 Ferramenta de desktop para o desenvolvedor, feita em Delphi (VCL, Win32/Win64, `ProjectVersion` 20.1). Cada etapa abaixo é um pedaço que dá para revisar sozinho. A etapa 1 vem primeiro porque é o que já estava começado e parado.
 
-Não há outras branches, issues nem pull requests. O que está pela metade está no código da `main`.
+Quando este roteiro foi escrito, não havia outras branches, issues nem pull requests. O que estava pela metade estava no código da `main`.
 
 ## O que o programa já faz
 
