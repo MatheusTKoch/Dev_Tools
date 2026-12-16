@@ -13,7 +13,7 @@ uses
 begin
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
-  Application.Title := '';
+  Application.Title := 'DevTools';
   Application.CreateForm(TForm1, Form1);
   Application.Run;
 end.

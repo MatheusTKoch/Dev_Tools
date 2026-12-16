@@ -3,11 +3,9 @@
 interface
 
 uses
-  Winapi.Windows, Winapi.Messages, System.SysUtils,
-  System.Variants, System.Classes, System.NetEncoding, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Menus, Vcl.ExtCtrls, Vcl.ComCtrls,
-  Vcl.StdCtrls, IdBaseComponent, IdNetworkCalculator, Vcl.CheckLst,
-  Vcl.ControlList, uBase64, uCompressao, uHash, uBaseNumerica;
+  System.SysUtils, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
+  Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.StdCtrls, uBase64, uCompressao, uHash,
+  uBaseNumerica;
 
 type
   TForm1 = class(TForm)
