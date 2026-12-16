@@ -2,7 +2,7 @@ object Form1: TForm1
   Left = 0
   Top = 0
   Caption = 'DevTools'
-  ClientHeight = 441
+  ClientHeight = 640
   ClientWidth = 624
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -16,7 +16,7 @@ object Form1: TForm1
     Left = 0
     Top = 0
     Width = 193
-    Height = 441
+    Height = 640
     Align = alLeft
     TabOrder = 0
     object Base64Button: TButton
@@ -63,12 +63,23 @@ object Form1: TForm1
       TabOrder = 3
       OnClick = CompButtonClick
     end
+    object TextoButton: TButton
+      AlignWithMargins = True
+      Left = 4
+      Top = 160
+      Width = 185
+      Height = 33
+      Align = alTop
+      Caption = 'Texto'
+      TabOrder = 4
+      OnClick = TextoButtonClick
+    end
   end
   object MainClient: TPageControl
     Left = 193
     Top = 0
     Width = 431
-    Height = 441
+    Height = 640
     ActivePage = TabBase64
     Align = alClient
     TabOrder = 1
@@ -529,6 +540,186 @@ object Form1: TForm1
         Caption = 'Salvar Arquivo'
         TabOrder = 1
         OnClick = btnSalvarArquivoClick
+      end
+    end
+    object TabTexto: TTabSheet
+      Caption = 'Texto'
+      ImageIndex = 4
+      TabVisible = False
+      object lblTitleTexto: TLabel
+        Left = 8
+        Top = 0
+        Width = 148
+        Height = 21
+        Caption = 'Utilit'#225'rios de texto'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Segoe UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object lblUrlTexto: TLabel
+        Left = 8
+        Top = 28
+        Width = 24
+        Height = 15
+        Caption = 'URL'
+      end
+      object lblUuidTexto: TLabel
+        Left = 8
+        Top = 164
+        Width = 31
+        Height = 15
+        Caption = 'UUID'
+      end
+      object lblUnixTexto: TLabel
+        Left = 8
+        Top = 220
+        Width = 62
+        Height = 15
+        Caption = 'Unix (UTC)'
+      end
+      object lblJsonTexto: TLabel
+        Left = 8
+        Top = 360
+        Width = 28
+        Height = 15
+        Caption = 'JSON'
+      end
+      object edtUrlEntrada: TEdit
+        Left = 8
+        Top = 46
+        Width = 390
+        Height = 23
+        TabOrder = 0
+      end
+      object btnUrlEncode: TButton
+        Left = 8
+        Top = 76
+        Width = 100
+        Height = 25
+        Caption = 'Codificar'
+        TabOrder = 1
+        OnClick = btnUrlEncodeClick
+      end
+      object btnUrlDecode: TButton
+        Left = 116
+        Top = 76
+        Width = 100
+        Height = 25
+        Caption = 'Decodificar'
+        TabOrder = 2
+        OnClick = btnUrlDecodeClick
+      end
+      object edtUrlSaida: TEdit
+        Left = 8
+        Top = 108
+        Width = 390
+        Height = 23
+        ReadOnly = True
+        TabOrder = 3
+        TabStop = False
+      end
+      object btnUuidTexto: TButton
+        Left = 8
+        Top = 182
+        Width = 75
+        Height = 25
+        Caption = 'Gerar'
+        TabOrder = 4
+        OnClick = btnUuidTextoClick
+      end
+      object edtUuidTexto: TEdit
+        Left = 92
+        Top = 182
+        Width = 306
+        Height = 23
+        ReadOnly = True
+        TabOrder = 5
+        TabStop = False
+      end
+      object radUnixTexto: TRadioGroup
+        Left = 8
+        Top = 240
+        Width = 250
+        Height = 42
+        Columns = 2
+        ItemIndex = 0
+        Items.Strings = (
+          'Segundos'
+          'Milissegundos')
+        TabOrder = 6
+      end
+      object edtUnixTexto: TEdit
+        Left = 8
+        Top = 290
+        Width = 150
+        Height = 23
+        TabOrder = 7
+      end
+      object btnUnixParaData: TButton
+        Left = 168
+        Top = 288
+        Width = 90
+        Height = 25
+        Caption = 'Para data'
+        TabOrder = 8
+        OnClick = btnUnixParaDataClick
+      end
+      object edtDataUtc: TEdit
+        Left = 8
+        Top = 322
+        Width = 220
+        Height = 23
+        Hint = 'yyyy-mm-dd hh:nn:ss ou .zzz em milissegundos'
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 9
+      end
+      object btnDataParaUnix: TButton
+        Left = 236
+        Top = 320
+        Width = 120
+        Height = 25
+        Caption = 'Para timestamp'
+        TabOrder = 10
+        OnClick = btnDataParaUnixClick
+      end
+      object memoJsonEntrada: TMemo
+        Left = 8
+        Top = 378
+        Width = 390
+        Height = 70
+        ScrollBars = ssVertical
+        TabOrder = 11
+      end
+      object btnJsonIndentar: TButton
+        Left = 8
+        Top = 454
+        Width = 90
+        Height = 25
+        Caption = 'Indentar'
+        TabOrder = 12
+        OnClick = btnJsonIndentarClick
+      end
+      object btnJsonCompactar: TButton
+        Left = 106
+        Top = 454
+        Width = 90
+        Height = 25
+        Caption = 'Compactar'
+        TabOrder = 13
+        OnClick = btnJsonCompactarClick
+      end
+      object memoJsonSaida: TMemo
+        Left = 8
+        Top = 486
+        Width = 390
+        Height = 70
+        ReadOnly = True
+        ScrollBars = ssVertical
+        TabOrder = 14
       end
     end
   end
