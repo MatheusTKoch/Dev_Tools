@@ -7,7 +7,7 @@ uses
   System.Variants, System.Classes, System.NetEncoding, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Menus, Vcl.ExtCtrls, Vcl.ComCtrls,
   Vcl.StdCtrls, IdBaseComponent, IdNetworkCalculator, Vcl.CheckLst,
-  Vcl.ControlList, uBase64, uCompressao, uHash;
+  Vcl.ControlList, uBase64, uCompressao, uHash, uBaseNumerica;
 
 type
   TForm1 = class(TForm)
@@ -48,6 +48,20 @@ type
     lblStatusArquivo: TLabel;
     btnSalvarArquivo: TButton;
     lblStatusCompressao: TLabel;
+    lblTitleBase: TLabel;
+    lblInputBase: TLabel;
+    edtValorBase: TEdit;
+    radBaseOrigem: TRadioGroup;
+    btnConverterBase: TButton;
+    btnLimparBase: TButton;
+    lblBinBase: TLabel;
+    edtBinBase: TEdit;
+    lblOctBase: TLabel;
+    edtOctBase: TEdit;
+    lblDecBase: TLabel;
+    edtDecBase: TEdit;
+    lblHexBase: TLabel;
+    edtHexBase: TEdit;
     procedure FormCreate(Sender: TObject);
     procedure HighlightActiveButton(Button: TButton);
     procedure DestacarModoHash(Botao: TButton);
@@ -67,6 +81,8 @@ type
     procedure btnSelecionarArquivoClick(Sender: TObject);
     procedure btnSalvarArquivoClick(Sender: TObject);
     procedure btnDecodeBase64Click(Sender: TObject);
+    procedure btnConverterBaseClick(Sender: TObject);
+    procedure btnLimparBaseClick(Sender: TObject);
 
   private
     FPastaSelecionada: string;
@@ -331,6 +347,47 @@ procedure TForm1.CalcButtonClick(Sender: TObject);
 begin
   MainClient.ActivePage := TabCalc;
   HighlightActiveButton(CalcButton);
+end;
+
+procedure TForm1.btnLimparBaseClick(Sender: TObject);
+begin
+  edtValorBase.Text := '';
+  edtBinBase.Text := '';
+  edtOctBase.Text := '';
+  edtDecBase.Text := '';
+  edtHexBase.Text := '';
+  edtValorBase.SetFocus;
+end;
+
+procedure TForm1.btnConverterBaseClick(Sender: TObject);
+const
+  Bases: array[0..3] of Integer = (2, 8, 10, 16);
+var
+  Valor: UInt64;
+begin
+  if radBaseOrigem.ItemIndex < 0 then
+  begin
+    ShowMessage('Selecione a base de origem.');
+    Exit;
+  end;
+
+  try
+    Valor := uBaseNumerica.ValorDaBase(edtValorBase.Text,
+      Bases[radBaseOrigem.ItemIndex]);
+    edtBinBase.Text := uBaseNumerica.TextoDaBase(Valor, 2);
+    edtOctBase.Text := uBaseNumerica.TextoDaBase(Valor, 8);
+    edtDecBase.Text := uBaseNumerica.TextoDaBase(Valor, 10);
+    edtHexBase.Text := uBaseNumerica.TextoDaBase(Valor, 16);
+  except
+    on E: Exception do
+    begin
+      edtBinBase.Text := '';
+      edtOctBase.Text := '';
+      edtDecBase.Text := '';
+      edtHexBase.Text := '';
+      ErrorTreatment('conversão de base', E);
+    end;
+  end;
 end;
 
 procedure TForm1.CompButtonClick(Sender: TObject);
