@@ -172,6 +172,133 @@ object Form1: TForm1
       Caption = 'Calc'
       ImageIndex = 1
       TabVisible = False
+      object lblTitleBase: TLabel
+        Left = 0
+        Top = 0
+        Width = 143
+        Height = 21
+        Caption = 'Conversor de bases'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Segoe UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object lblInputBase: TLabel
+        Left = 40
+        Top = 40
+        Width = 48
+        Height = 15
+        Caption = 'Entrada:'
+      end
+      object lblBinBase: TLabel
+        Left = 40
+        Top = 220
+        Width = 42
+        Height = 15
+        Caption = 'Bin'#225'rio:'
+      end
+      object lblOctBase: TLabel
+        Left = 40
+        Top = 268
+        Width = 35
+        Height = 15
+        Caption = 'Octal:'
+      end
+      object lblDecBase: TLabel
+        Left = 40
+        Top = 316
+        Width = 49
+        Height = 15
+        Caption = 'Decimal:'
+      end
+      object lblHexBase: TLabel
+        Left = 40
+        Top = 364
+        Width = 75
+        Height = 15
+        Caption = 'Hexadecimal:'
+      end
+      object edtValorBase: TEdit
+        Left = 40
+        Top = 58
+        Width = 350
+        Height = 23
+        Hint = 'Prefixos 0b, 0o e 0x apenas na base correspondente. Sem sinal.'
+        ParentShowHint = False
+        ShowHint = True
+        TabOrder = 0
+      end
+      object radBaseOrigem: TRadioGroup
+        Left = 40
+        Top = 96
+        Width = 350
+        Height = 72
+        Caption = 'Base de origem'
+        Columns = 2
+        ItemIndex = 2
+        Items.Strings = (
+          'Bin'#225'rio'
+          'Octal'
+          'Decimal'
+          'Hexadecimal')
+        TabOrder = 1
+      end
+      object btnConverterBase: TButton
+        Left = 40
+        Top = 180
+        Width = 110
+        Height = 25
+        Caption = 'Converter'
+        TabOrder = 2
+        OnClick = btnConverterBaseClick
+      end
+      object btnLimparBase: TButton
+        Left = 160
+        Top = 180
+        Width = 110
+        Height = 25
+        Caption = 'Limpar'
+        TabOrder = 3
+        OnClick = btnLimparBaseClick
+      end
+      object edtBinBase: TEdit
+        Left = 40
+        Top = 238
+        Width = 350
+        Height = 23
+        ReadOnly = True
+        TabOrder = 4
+        TabStop = False
+      end
+      object edtOctBase: TEdit
+        Left = 40
+        Top = 286
+        Width = 350
+        Height = 23
+        ReadOnly = True
+        TabOrder = 5
+        TabStop = False
+      end
+      object edtDecBase: TEdit
+        Left = 40
+        Top = 334
+        Width = 350
+        Height = 23
+        ReadOnly = True
+        TabOrder = 6
+        TabStop = False
+      end
+      object edtHexBase: TEdit
+        Left = 40
+        Top = 382
+        Width = 350
+        Height = 23
+        ReadOnly = True
+        TabOrder = 7
+        TabStop = False
+      end
     end
     object TabHash: TTabSheet
       Caption = 'Hash'

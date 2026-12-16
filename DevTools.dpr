@@ -5,7 +5,8 @@ uses
   frmPrincipal in 'Forms\frmPrincipal.pas' {Form1},
   uBase64 in 'Units\uBase64.pas',
   uCompressao in 'Units\uCompressao.pas',
-  uHash in 'Units\uHash.pas';
+  uHash in 'Units\uHash.pas',
+  uBaseNumerica in 'Units\uBaseNumerica.pas';
 
 {$R *.res}
 

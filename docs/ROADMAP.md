@@ -77,7 +77,15 @@ fpc -Mdelphi -FuUnits tests/TestHash.lpr
 
 ## Etapa 3 — Conversor de bases
 
-Preencher `TabCalc` com conversor binário, octal, decimal e hexadecimal.
+**Status:** implementada nesta branch, aguardando revisão.
+
+Preencher `TabCalc` com conversor binário, octal, decimal e hexadecimal. O valor é sem sinal, de 0 a 2^64-1. Prefixo `0b`, `0o` ou `0x` só vale na base correspondente. Um zero à esquerda não muda a base.
+
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -FuUnits tests/TestBaseNumerica.lpr
+```
 
 ## Etapa 4 — Base64 além do texto
 
