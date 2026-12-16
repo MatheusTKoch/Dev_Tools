@@ -74,6 +74,17 @@ object Form1: TForm1
       TabOrder = 4
       OnClick = TextoButtonClick
     end
+    object SenhaButton: TButton
+      AlignWithMargins = True
+      Left = 4
+      Top = 199
+      Width = 185
+      Height = 33
+      Align = alTop
+      Caption = 'Senha'
+      TabOrder = 5
+      OnClick = SenhaButtonClick
+    end
   end
   object MainClient: TPageControl
     Left = 193
@@ -872,6 +883,141 @@ object Form1: TForm1
         ReadOnly = True
         ScrollBars = ssVertical
         TabOrder = 14
+      end
+    end
+    object TabSenha: TTabSheet
+      Caption = 'Senha'
+      ImageIndex = 5
+      TabVisible = False
+      object lblTitleSenha: TLabel
+        Left = 16
+        Top = 12
+        Width = 148
+        Height = 21
+        Caption = 'Gerador de senha'
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -16
+        Font.Name = 'Segoe UI'
+        Font.Style = []
+        ParentFont = False
+      end
+      object lblSenhaAjuda: TLabel
+        Left = 16
+        Top = 40
+        Width = 292
+        Height = 15
+        Caption = 'Senha: caracteres. Token: bytes aleat'#243'rios.'
+      end
+      object lblSenhaTamanho: TLabel
+        Left = 16
+        Top = 72
+        Width = 51
+        Height = 15
+        Caption = 'Tamanho:'
+      end
+      object lblSenhaSaida: TLabel
+        Left = 16
+        Top = 360
+        Width = 34
+        Height = 15
+        Caption = 'Sa'#237'da:'
+      end
+      object edtSenhaTamanho: TEdit
+        Left = 88
+        Top = 68
+        Width = 64
+        Height = 23
+        TabOrder = 0
+        Text = '16'
+      end
+      object chkSenhaMaiuscula: TCheckBox
+        Left = 16
+        Top = 104
+        Width = 160
+        Height = 17
+        Caption = 'Mai'#250'sculas (A-Z)'
+        Checked = True
+        State = cbChecked
+        TabOrder = 1
+      end
+      object chkSenhaMinuscula: TCheckBox
+        Left = 16
+        Top = 128
+        Width = 160
+        Height = 17
+        Caption = 'Min'#250'sculas (a-z)'
+        Checked = True
+        State = cbChecked
+        TabOrder = 2
+      end
+      object chkSenhaDigito: TCheckBox
+        Left = 16
+        Top = 152
+        Width = 140
+        Height = 17
+        Caption = 'D'#237'gitos (0-9)'
+        Checked = True
+        State = cbChecked
+        TabOrder = 3
+      end
+      object chkSenhaSimbolo: TCheckBox
+        Left = 16
+        Top = 176
+        Width = 120
+        Height = 17
+        Caption = 'S'#237'mbolos'
+        Checked = True
+        State = cbChecked
+        TabOrder = 4
+      end
+      object chkSenhaAmbiguo: TCheckBox
+        Left = 16
+        Top = 208
+        Width = 280
+        Height = 17
+        Caption = 'Excluir amb'#237'guos (0, O, 1, l, I)'
+        TabOrder = 5
+      end
+      object radSenhaModo: TRadioGroup
+        Left = 16
+        Top = 240
+        Width = 390
+        Height = 46
+        Columns = 3
+        ItemIndex = 0
+        Items.Strings = (
+          'Senha'
+          'Token hex'
+          'Token Base64url')
+        TabOrder = 6
+      end
+      object btnGerarSenha: TButton
+        Left = 16
+        Top = 304
+        Width = 120
+        Height = 25
+        Caption = 'Gerar'
+        TabOrder = 7
+        OnClick = btnGerarSenhaClick
+      end
+      object btnCopiarSenha: TButton
+        Left = 148
+        Top = 304
+        Width = 90
+        Height = 25
+        Caption = 'Copiar'
+        TabOrder = 8
+        OnClick = btnCopiarSenhaClick
+      end
+      object edtSenhaSaida: TEdit
+        Left = 16
+        Top = 380
+        Width = 390
+        Height = 23
+        ReadOnly = True
+        TabOrder = 9
+        TabStop = False
       end
     end
   end

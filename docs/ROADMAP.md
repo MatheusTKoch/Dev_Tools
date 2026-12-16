@@ -143,7 +143,7 @@ fpc -Mdelphi -FuUnits tests/TestExtrair.lpr
 
 **Status:** implementada nesta branch, aguardando revisão.
 
-Na página de hash. Mensagem e chave são texto em UTF-8. A chave pode ser hexadecimal. A saída é hex minúsculo ou Base64. No Delphi, `THashSHA2.GetHMAC`. O teste usa os vetores do RFC 4231, inclusive chave maior que o bloco e mensagem vazia.
+Na página de hash. Mensagem e chave são texto em UTF-8. A chave pode ser hexadecimal. A saída é hex minúsculo ou Base64. No Delphi, `THashSHA2.GetHMACAsBytes` com `SHA256`. O teste usa os vetores do RFC 4231, inclusive chave maior que o bloco, mensagem vazia e o caso 7.
 
 Verificação, na raiz do repositório:
 
@@ -153,7 +153,15 @@ fpc -Mdelphi -Cior -FuUnits tests/TestHmac.lpr
 
 ## Etapa 9 — Gerador de senha e token
 
-Gerar senha ou token com tamanho escolhido, na página de utilitários ou numa seção própria da mesma barra.
+**Status:** implementada nesta branch, aguardando revisão.
+
+Botão **Senha** na barra. O tamanho é a quantidade de caracteres da senha, ou de bytes do token. A senha usa maiúsculas, minúsculas, dígitos e símbolos, com opção de tirar `0`, `O`, `o`, `1`, `l` e `I`. Cada classe marcada entra pelo menos uma vez, e a escolha de índice descarta o resto da divisão para não enviesar. O token é hex minúsculo ou Base64url, sem `=`. No Delphi os bytes vêm de `BCryptGenRandom`. No teste, de `/dev/urandom`.
+
+Verificação, na raiz do repositório:
+
+```bash
+fpc -Mdelphi -Cior -FuUnits tests/TestSenha.lpr
+```
 
 ## Etapa 10 — Visualizador de JWT
 

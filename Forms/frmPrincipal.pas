@@ -5,7 +5,7 @@ interface
 uses
   System.SysUtils, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.Dialogs,
   Vcl.ExtCtrls, Vcl.ComCtrls, Vcl.StdCtrls, uBase64, uCompressao, uHash,
-  uBaseNumerica, uTexto;
+  uBaseNumerica, uTexto, uSenha;
 
 type
   TForm1 = class(TForm)
@@ -16,11 +16,13 @@ type
     HashButton: TButton;
     CompButton: TButton;
     TextoButton: TButton;
+    SenhaButton: TButton;
     TabBase64: TTabSheet;
     TabCalc: TTabSheet;
     TabHash: TTabSheet;
     TabComp: TTabSheet;
     TabTexto: TTabSheet;
+    TabSenha: TTabSheet;
     lblTitleBase64: TLabel;
     lblInputBase64: TLabel;
     lblOutputBase64: TLabel;
@@ -102,6 +104,20 @@ type
     btnJsonIndentar: TButton;
     btnJsonCompactar: TButton;
     memoJsonSaida: TMemo;
+    lblTitleSenha: TLabel;
+    lblSenhaAjuda: TLabel;
+    lblSenhaTamanho: TLabel;
+    edtSenhaTamanho: TEdit;
+    chkSenhaMaiuscula: TCheckBox;
+    chkSenhaMinuscula: TCheckBox;
+    chkSenhaDigito: TCheckBox;
+    chkSenhaSimbolo: TCheckBox;
+    chkSenhaAmbiguo: TCheckBox;
+    radSenhaModo: TRadioGroup;
+    btnGerarSenha: TButton;
+    btnCopiarSenha: TButton;
+    lblSenhaSaida: TLabel;
+    edtSenhaSaida: TEdit;
     procedure FormCreate(Sender: TObject);
     procedure HighlightActiveButton(Button: TButton);
     procedure DestacarModoHash(Botao: TButton);
@@ -137,6 +153,9 @@ type
     procedure btnDataParaUnixClick(Sender: TObject);
     procedure btnJsonIndentarClick(Sender: TObject);
     procedure btnJsonCompactarClick(Sender: TObject);
+    procedure SenhaButtonClick(Sender: TObject);
+    procedure btnGerarSenhaClick(Sender: TObject);
+    procedure btnCopiarSenhaClick(Sender: TObject);
 
   private
     FPastaSelecionada: string;
@@ -164,7 +183,8 @@ var
   AllButtons: array of TButton;
   i: Integer;
 begin
-  AllButtons := [Base64Button, CalcButton, HashButton, CompButton, TextoButton];
+  AllButtons := [Base64Button, CalcButton, HashButton, CompButton, TextoButton,
+    SenhaButton];
 
   for i := 0 to Length(AllButtons) - 1 do
   begin
@@ -626,6 +646,53 @@ begin
   HighlightActiveButton(TextoButton);
 end;
 
+procedure TForm1.SenhaButtonClick(Sender: TObject);
+begin
+  MainClient.ActivePage := TabSenha;
+  HighlightActiveButton(SenhaButton);
+end;
+
+procedure TForm1.btnGerarSenhaClick(Sender: TObject);
+var
+  Classes: TClassesSenha;
+  N: Integer;
+begin
+  try
+    N := StrToInt(Trim(edtSenhaTamanho.Text));
+    case radSenhaModo.ItemIndex of
+      1:
+        edtSenhaSaida.Text := uSenha.GerarTokenHex(N);
+      2:
+        edtSenhaSaida.Text := uSenha.GerarTokenBase64Url(N);
+    else
+      begin
+        Classes := [];
+        if chkSenhaMaiuscula.Checked then
+          Include(Classes, csMaiuscula);
+        if chkSenhaMinuscula.Checked then
+          Include(Classes, csMinuscula);
+        if chkSenhaDigito.Checked then
+          Include(Classes, csDigito);
+        if chkSenhaSimbolo.Checked then
+          Include(Classes, csSimbolo);
+        edtSenhaSaida.Text := uSenha.GerarSenha(N, Classes, chkSenhaAmbiguo.Checked);
+      end;
+    end;
+  except
+    on E: Exception do
+    begin
+      edtSenhaSaida.Text := '';
+      ErrorTreatment('geração da senha', E);
+    end;
+  end;
+end;
+
+procedure TForm1.btnCopiarSenhaClick(Sender: TObject);
+begin
+  edtSenhaSaida.SelectAll;
+  edtSenhaSaida.CopyToClipboard;
+end;
+
 procedure TForm1.btnUrlEncodeClick(Sender: TObject);
 begin
   try
@@ -788,6 +855,13 @@ begin
   TextoButton.Margins.Top := 5;
   TextoButton.Margins.Left := 5;
   TextoButton.Margins.Right := 5;
+
+  SenhaButton.Align := alTop;
+  SenhaButton.Height := 40;
+  SenhaButton.AlignWithMargins := true;
+  SenhaButton.Margins.Top := 5;
+  SenhaButton.Margins.Left := 5;
+  SenhaButton.Margins.Right := 5;
 
   MainClient.ActivePageIndex := 0;
   HighlightActiveButton(Base64Button);
