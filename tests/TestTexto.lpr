@@ -129,6 +129,7 @@ begin
   Verificar(UnixDeTexto('1970-01-01 00:00:01', True) = 1000, 'ms sem fracao');
   try
     UnixDeTexto('1970-01-01 00:00:01.500', False);
+    EsperaErro('fracao em segundos');
   except
     on E: Exception do
       Verificar(Pos('inv', E.Message) > 0, E.Message);
